@@ -8,7 +8,7 @@ Don't cut it close. Target: **everything submitted by Sunday 20:00 WAT (11:00 PS
 - [x] **A connector that actually answers:** Gemini through the Sprites gateway writes the summaries and Uncle's replies. (Ollama is also connected but has no credits.)
 - [x] Runs on Fly.io Sprites (bait-hq + bait-chamber)
 - [x] Built during Hacksgiving week (Nov 23–29)
-- [ ] Code link: public GitHub repo (see below)
+- [x] Code pushed: https://github.com/reactjay/BAIT-HACKATHON (**make it PUBLIC before posting**: Settings → General → Danger Zone → Change visibility)
 - [ ] Demo: the motion graphic and/or a screen recording
 - [ ] Social post tagging @flydotio
 - [ ] Google Form submitted (link on https://fly.io/hacksgiving/)
@@ -50,11 +50,11 @@ bait-hq runs the app and talks to AI through Sprites connectors, so no API key e
 ```
 The fun part is the honeytokens. BAIT fills the phishing form with fake details and catches the request carrying them, so you see exactly where your password would have gone. Then it blocks it.
 
-Built in 3 days for #Hacksgiving. Code: <GITHUB LINK>
+Built in 3 days for #Hacksgiving. Code: github.com/reactjay/BAIT-HACKATHON
 ```
 
 ## Google Form answers
-- **Code:** `<GITHUB LINK>`
+- **Code:** `github.com/reactjay/BAIT-HACKATHON`
 - **Demo:** link to the X post (it has the video) + live site https://bait-hq-b6273.sprites.app
 - **Description (1–2 sentences):**
   > BAIT is a personal agent that opens suspicious links for you on a disposable Fly.io Sprite, feeds the page fake credentials to catch where it sends them, then restores the Sprite to a clean checkpoint. A second Sprite runs the app and reaches AI through Sprites connectors, so no keys ever touch the machine that opens the link, and if it's a scam, Uncle Bartholomew writes back to waste the scammer's time.

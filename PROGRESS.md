@@ -65,3 +65,4 @@ Append a dated entry after every meaningful step: what was done, commands run, r
 - Live timing now: verdict 8s, wipe done 11s, Gemini summary ~54s.
 - Final video rendered: video/out/bait-motion.mp4 (21s, 1080p, 8MB), sent to user.
 - NEXT: GitHub repo (needs user OK) → screen recording → X post (Sat 15:00–17:00 WAT) → Google Form by Sun 20:00 WAT. See SUBMISSION.md.
+- Pushed everything to https://github.com/reactjay/BAIT-HACKATHON (branch main, commit c5cad10). Repo is PRIVATE → user must make it public before posting/submitting. Secret scan before push found nothing. .gitignore excludes node_modules, data, render frames/stills.
