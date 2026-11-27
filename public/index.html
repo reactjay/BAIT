@@ -196,7 +196,7 @@ function render(s) {
   let body = `<p class="target">${esc(s.url)}</p>`;
 
   if (s.status === 'running') {
-    body += `<p class="summary" style="margin-bottom:10px">Working on it. This usually takes 20 to 40 seconds.</p>${stepsFor(s)}`;
+    body += `<p class="summary" style="margin-bottom:10px">Working on it. Usually 10 to 30 seconds, longer if the throwaway computer has to wake up first.</p>${stepsFor(s)}`;
   } else if (s.status === 'error') {
     body += `<p class="summary">Something went wrong opening this link.</p><p class="muted">${esc(s.error)}</p>`;
   } else {
