@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAIT · suspicious link lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2eee4; --card:#fbf9f3; --ink:#1c1b18; --ink2:#55524a; --rule:#d9d2c1; --rule2:#e8e2d3;
+    --red:#c0281c; --green:#2d6a3b; --amber:#a86b12; --hl:#fff1a8;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:"IBM Plex Sans",system-ui,sans-serif; --serif:"Instrument Serif",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  /* masthead */
+  .mast{border-bottom:2px solid var(--ink);padding:22px 0 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:14px}
+  .wordmark{font:700 30px/1 var(--mono);letter-spacing:.18em}
+  .sub{font:italic 22px/1 var(--serif);color:var(--ink2)}
+  .sys{font:12px/1.4 var(--mono);color:var(--ink2);text-align:right}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+  .dot.off{background:var(--rule)}
+  .lede{font:400 clamp(22px,3vw,30px)/1.25 var(--serif);max-width:760px;margin:26px 0 30px}
+  .lede em{background:linear-gradient(transparent 60%,var(--hl) 60%);font-style:normal}
+
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start;padding-bottom:60px}
+  @media (max-width:880px){.layout{grid-template-columns:1fr}}
+
+  .label{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px}
+  textarea{width:100%;min-height:150px;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:12px;font:14px/1.5 var(--mono);resize:vertical;outline:none}
+  textarea:focus{box-shadow:4px 4px 0 var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:11px 16px;font:500 14px/1 var(--sans);cursor:pointer}
+  .btn:hover{background:#000}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .link{background:none;border:0;padding:0;color:var(--ink);font:13px/1.4 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .examples{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink2)}
+
+  .cases{margin-top:30px;border-top:1px solid var(--rule)}
+  .case{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13px}
+  .case:hover{background:var(--rule2)}
+  .case.active{background:var(--card);box-shadow:inset 3px 0 0 var(--ink)}
+  .case .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font:700 10px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border:1.5px solid currentColor;border-radius:2px}
+  .t-SCAM{color:var(--red)} .t-SUSPICIOUS{color:var(--amber)} .t-CLEAN{color:var(--green)} .t-RUN,.t-ERR{color:var(--ink2)}
+
+  /* case file */
+  .file{background:var(--card);border:1px solid var(--ink);border-radius:2px;position:relative;box-shadow:6px 6px 0 var(--rule)}
+  .file-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--ink);font:12px/1.4 var(--mono)}
+  .file-body{padding:22px 20px 24px}
+  .target{font:13px/1.4 var(--mono);word-break:break-all;color:var(--ink2);margin:0 0 18px}
+  .verdict{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-bottom:22px}
+  @media (max-width:560px){.verdict{grid-template-columns:1fr}}
+  .stamp{justify-self:start;font:700 34px/1 var(--mono);letter-spacing:.06em;padding:10px 16px;border:4px double currentColor;border-radius:4px;transform:rotate(-4deg);display:inline-block;opacity:.92;mix-blend-mode:multiply}
+  .stamp small{display:block;font-size:11px;letter-spacing:.12em;margin-top:6px;text-align:center}
+  .summary{font:400 21px/1.35 var(--serif);margin:0}
+  .muted{color:var(--ink2);font-size:13px}
+  .wiped{display:flex;gap:12px;align-items:center;border:1px dashed var(--green);color:var(--green);padding:10px 12px;font:13px/1.45 var(--mono);margin:0 0 24px;border-radius:2px}
+  h2{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  .exhibits{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:640px){.exhibits{grid-template-columns:1fr}}
+  figure{margin:0}
+  figure img{width:100%;display:block;border:1px solid var(--ink);background:#fff}
+  figcaption{font:12px/1.4 var(--mono);color:var(--ink2);margin-top:6px}
+  .noimg{border:1px dashed var(--rule);aspect-ratio:16/10;display:grid;place-items:center;color:var(--ink2);font:12px var(--mono);text-align:center;padding:12px}
+  .caught{border-left:3px solid var(--red);padding:8px 12px;margin:16px 0 0;background:#fbeceb;font-size:14px}
+  .caught code{font:12.5px var(--mono);word-break:break-all}
+  ol.flags{margin:0;padding:0;list-style:none;counter-reset:f}
+  ol.flags li{counter-increment:f;display:grid;grid-template-columns:28px 1fr;padding:7px 0;border-bottom:1px solid var(--rule2)}
+  ol.flags li::before{content:counter(f,decimal-leading-zero);font:12px/1.9 var(--mono);color:var(--ink2)}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);margin-top:14px}
+  @media (max-width:640px){.facts{grid-template-columns:repeat(2,1fr)}}
+  .facts div{padding:10px 12px;border-right:1px solid var(--rule)}
+  .facts div:last-child{border-right:0}
+  .facts b{display:block;font:500 20px/1.2 var(--mono)}
+  .facts span{font:11px var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.08em}
+
+  .steps{list-style:none;margin:6px 0 0;padding:0;font:14px/1 var(--mono)}
+  .steps li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule2);color:var(--ink2)}
+  .steps li.done{color:var(--ink)}
+  .steps li.now{color:var(--ink);font-weight:700}
+  .steps li i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;flex:none;font-style:normal;display:grid;place-items:center;font-size:9px}
+  .steps li.done i{background:var(--ink);color:var(--paper)}
+  .steps li.now i{border-style:dotted;animation:spin 1.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .letters{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .letter{padding:12px 14px;border:1px solid var(--rule);white-space:pre-wrap;font-size:14px;max-width:88%}
+  .letter .who{display:block;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+  .letter.scammer{background:#f7e9e7;border-color:#e6c9c4;align-self:flex-start}
+  .letter.uncle{background:#fffdf2;border-color:#e3d9b5;align-self:flex-end;font-family:var(--serif);font-size:18px;line-height:1.35}
+  .uncle-input{min-height:70px}
+  .log{font:12px/1.7 var(--mono);color:var(--ink2);white-space:pre-wrap;margin:0}
+  .empty{padding:60px 24px;text-align:center}
+  .empty p{font:italic 24px/1.3 var(--serif);margin:0 0 6px}
+  footer{border-top:1px solid var(--rule);padding:18px 0 40px;font:12px/1.6 var(--mono);color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="brand"><span class="wordmark">BAIT</span><span class="sub">suspicious link lab</span></div>
+    <div class="sys" id="sys">connecting…</div>
+  </header>
+
+  <p class="lede">Got a text or email with a link you don't trust? Paste it here. BAIT opens it on a <em>throwaway computer</em>, records what the page does, then wipes the computer clean.</p>
+
+  <div class="layout">
+    <aside>
+      <p class="label">The message</p>
+      <textarea id="msg" placeholder="Paste the whole text or email, link included."></textarea>
+      <div style="margin-top:12px"><button class="btn" id="go">Open it safely →</button></div>
+      <div class="examples" id="examples">Try a test message:</div>
+      <div class="cases" id="cases"></div>
+    </aside>
+
+    <section class="file" id="file">
+      <div class="empty"><p>No case open.</p><span class="muted">Paste a message, or pick one of the test messages.</span></div>
+    </section>
+  </div>
+
+  <footer>Runs on Fly.io Sprites. Links are opened on <b>bait-chamber</b>, a separate machine with no keys or accounts on it, and restored from a clean snapshot after every case. Fake login details are used as bait and never leave the chamber.</footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LABEL = { 'SCAM':'SCAM', 'SUSPICIOUS':'SUSPICIOUS', 'LOOKS SAFE':'CLEAN' };
+const host = (u) => { try { return new URL(u).hostname; } catch { return u; } };
+let current = null, timer = null, base = location.origin;
+
+async function sys() {
+  const s = await fetch('/api/status').then(r => r.json()).catch(() => null);
+  if (!s) { $('#sys').textContent = 'offline'; return; }
+  if (s.public_url) base = s.public_url;
+  const names = { anthropic:'Claude', gemini:'Gemini', openrouter:'OpenRouter', ollama:'Ollama Cloud' };
+  const linked = Object.keys(names).filter(k => s.connectors[k]).map(k => names[k]);
+  const ai = s.ai?.last_ok || (linked.length ? linked.join(', ') + ' (not used yet)' : null);
+  const chamber = s.chamber.mode === 'sprite' ? `chamber ready · snapshot ${s.chamber.checkpoint}` : 'local test mode';
+  $('#sys').innerHTML = `<span class="dot"></span>${esc(chamber)}<br><span class="dot ${ai ? '' : 'off'}"></span>${ai ? 'AI: ' + ai : 'AI: off (rules only)'}`;
+}
+
+fetch('/api/test-messages').then(r => r.json()).then(list => {
+  $('#examples').insertAdjacentHTML('beforeend', list.map(m => `<button class="link" data-text="${esc(m.text)}">${esc(m.label)}</button>`).join(''));
+  document.querySelectorAll('[data-text]').forEach(b => b.onclick = () => { $('#msg').value = b.dataset.text; $('#msg').focus(); });
+}).catch(() => {});
+
+$('#go').onclick = async () => {
+  const message = $('#msg').value.trim();
+  if (!message) return $('#msg').focus();
+  $('#go').disabled = true;
+  const r = await fetch('/api/scan', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({message})}).then(r => r.json()).catch(() => ({error:'Could not reach BAIT.'}));
+  $('#go').disabled = false;
+  if (r.error) return alert(r.error);
+  await cases(); open(r.id);
+};
+
+async function cases() {
+  const items = await fetch('/api/scans').then(r => r.json()).catch(() => []);
+  $('#cases').innerHTML = items.map(i => {
+    const l = i.label ? LABEL[i.label] : i.status === 'running' ? 'RUN' : 'ERR';
+    const txt = i.label ? l : i.status === 'running' ? 'OPEN' : 'FAILED';
+    return `<div class="case ${i.id === current ? 'active' : ''}" data-id="${i.id}"><span class="tag t-${l}">${txt}</span><span class="t">${esc(i.title || host(i.url))}</span></div>`;
+  }).join('');
+  document.querySelectorAll('.case').forEach(el => el.onclick = () => open(el.dataset.id));
+}
+
+async function open(id) {
+  current = id; clearTimeout(timer);
+  const s = await fetch('/api/scans/' + id).then(r => r.json());
+  render(s); cases();
+  if (s.status === 'running' || s.rewind?.pending || s.ai_pending) timer = setTimeout(() => open(id), 1500);
+}
+
+function stepsFor(s) {
+  const txt = (s.stages || []).map(x => x.s).join('\n');
+  const steps = [
+    ['Read the message, found the link', /link extracted/],
+    ['Opened it on the throwaway computer', /detonating/],
+    ['Wiped the computer back to clean', /rewinding/],
+    ['Weighed the evidence', /judging/],
+  ];
+  let reached = -1;
+  steps.forEach(([, re], i) => { if (re.test(txt)) reached = i; });
+  return `<ul class="steps">${steps.map(([t], i) => `<li class="${i < reached ? 'done' : i === reached ? 'now' : ''}"><i>${i < reached ? '✓' : ''}</i>${t}</li>`).join('')}</ul>`;
+}
+
+function render(s) {
+  const v = s.verdict, d = s.detonation;
+  const opened = new Date(s.created).toLocaleString([], {hour:'2-digit', minute:'2-digit', month:'short', day:'numeric'});
+  const head = `<div class="file-head"><span>CASE ${esc(s.id.toUpperCase())}</span><span>${esc(opened)}</span></div>`;
+  let body = `<p class="target">${esc(s.url)}</p>`;
+
+  if (s.status === 'running') {
+    body += `<p class="summary" style="margin-bottom:10px">Working on it. This usually takes 20 to 40 seconds.</p>${stepsFor(s)}`;
+  } else if (s.status === 'error') {
+    body += `<p class="summary">Something went wrong opening this link.</p><p class="muted">${esc(s.error)}</p>`;
+  } else {
+    const L = LABEL[v.label];
+    const col = L === 'SCAM' ? 'var(--red)' : L === 'SUSPICIOUS' ? 'var(--amber)' : 'var(--green)';
+    body += `<div class="verdict"><div class="stamp" style="color:${col}">${L}<small>RISK ${v.score}/100</small></div><p class="summary">${esc(v.explanation)}</p></div>`;
+  }
+
+  if (s.rewind && s.rewind.pending && s.rewind.mode === 'sprite') {
+    body += `<div class="wiped" style="border-color:var(--ink2);color:var(--ink2)"><span>⟲</span><span>Wiping the throwaway computer now. The next link will get a clean one.</span></div>`;
+  } else if (s.rewind && s.rewind.mode === 'sprite') {
+    body += `<div class="wiped"><span>⟲</span><span>Computer wiped. Restored to clean snapshot ${esc(s.rewind.checkpoint)} in ${(s.rewind.ms/1000).toFixed(1)}s. Nothing the page did is still there.</span></div>`;
+  }
+
+  if (d) {
+    body += `<h2>Exhibits</h2><div class="exhibits">
+      <figure>${s.has_shot ? `<img src="/api/scans/${s.id}/shot/1" alt="Screenshot of the page">` : '<div class="noimg">no screenshot</div>'}<figcaption>A. The page, as a victim would see it</figcaption></figure>
+      <figure>${s.has_shot2 ? `<img src="/api/scans/${s.id}/shot/2" alt="Screenshot after fake login">` : '<div class="noimg">No login form on this page, so nothing to bait.</div>'}<figcaption>B. After BAIT typed in fake details</figcaption></figure></div>`;
+    if (d.exfil.length) {
+      body += `<div class="caught"><b>Caught it.</b> The page tried to send our fake ${esc(v?.leaked || 'password')} to <code>${esc(host(d.exfil[0].url))}</code>. We blocked the request inside the chamber.</div>`;
+    }
+    body += `<div class="facts">
+      <div><b>${d.redirects.length}</b><span>redirects</span></div>
+      <div><b>${d.domains.length}</b><span>sites contacted</span></div>
+      <div><b>${d.password_fields}</b><span>password boxes</span></div>
+      <div><b>${(d.ms/1000).toFixed(1)}s</b><span>in chamber</span></div></div>`;
+  }
+
+  if (v) {
+    body += `<h2>Red flags</h2>${v.signals.length ? `<ol class="flags">${v.signals.map(x => `<li><span>${esc(x.label)}</span></li>`).join('')}</ol>` : '<p class="muted">None found.</p>'}`;
+    if (s.memory?.similar?.length) body += `<p class="muted" style="margin-top:10px">Matches ${s.memory.similar.length} earlier case${s.memory.similar.length > 1 ? 's' : ''} in BAIT's memory.</p>`;
+    body += `<p class="muted" style="margin-top:6px">Summary written by ${esc(v.explanation_provider)}.${s.ai_pending ? ' An AI-written summary is on the way.' : ''}</p>`;
+  }
+
+  if (v && v.label !== 'LOOKS SAFE') {
+    body += `<h2>Reply as Uncle Bartholomew</h2>
+      <p class="muted" style="margin-top:0">Want to waste the scammer's time? Uncle is a chatty retired beekeeper who is always about to pay and never does. He never shares real details.</p>
+      <div class="letters">${(s.uncle || []).map(m => `<div class="letter ${m.from}"><span class="who">${m.from === 'uncle' ? 'Uncle Bartholomew' : 'Scammer'}</span>${esc(m.text)}</div>`).join('')}</div>
+      <textarea class="uncle-input" id="scam" placeholder="Paste what the scammer sent. Leave empty to answer the original message."></textarea>
+      <div style="margin-top:10px"><button class="btn" id="uncleGo">Write Uncle's reply</button></div>`;
+  }
+
+  body += `<h2>What BAIT did</h2><pre class="log">${(s.stages || []).map(x => `${new Date(x.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}  ${esc(x.s)}`).join('\n')}</pre>`;
+
+  $('#file').innerHTML = head + `<div class="file-body">${body}</div>`;
+  const ug = $('#uncleGo');
+  if (ug) ug.onclick = async () => {
+    ug.disabled = true; ug.textContent = 'Uncle is writing…';
+    await fetch(`/api/scans/${s.id}/uncle`, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({scammer: $('#scam').value})});
+    open(s.id);
+  };
+}
+
+sys(); cases();
+</script>
+</body>
+</html>

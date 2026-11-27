@@ -1,0 +1,23 @@
+{
+  "name": "bait",
+  "version": "0.1.0",
+  "description": "BAIT: the agent that clicks the link so you don't. Fly.io Hacksgiving 2026.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "detonate": "node src/detonate.js",
+    "setup:browser": "npx playwright install --with-deps chromium"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "express": "^4.21.2",
+    "playwright": "^1.49.1"
+  },
+  "devDependencies": {
+    "gsap": "^3.12.5"
+  }
+}

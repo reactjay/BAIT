@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BAIT motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+  :root{--navy:#081032;--navy2:#13235f;--blue:#8fb2ff;--red:#ff4d4f;--cream:#f2eee4;--ink:#1c1b18;--green:#3ddc84;
+        --mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif;--serif:"Instrument Serif",serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:var(--sans);color:#fff;
+    background:radial-gradient(1200px 800px at 50% 45%, #1b2f7a 0%, #0e1a4a 45%, #060b24 100%)}
+  #glow{position:absolute;width:1100px;height:1100px;border-radius:50%;left:400px;top:-100px;
+    background:radial-gradient(circle, rgba(90,130,255,.35), rgba(90,130,255,0) 65%);filter:blur(20px)}
+  #grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+  #vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);pointer-events:none}
+  .abs{position:absolute}
+
+  /* kinetic type */
+  .head{position:absolute;font:700 112px/0.98 var(--sans);letter-spacing:-.02em;text-transform:uppercase}
+  .head .l{display:block;overflow:hidden;padding-bottom:.06em}
+  .head .l > span{display:inline-block}
+  .head .b{color:var(--blue)} .head .r{color:var(--red)}
+  .tick{display:block;width:60px;height:5px;background:var(--blue);margin-bottom:26px}
+  .center{left:0;right:0;text-align:center}
+
+  /* phone */
+  .phone{position:absolute;width:420px;height:868px;border-radius:64px;background:#0b0b0f;padding:14px;
+    box-shadow:0 60px 120px rgba(0,0,0,.55), inset 0 0 0 2px #2a2a33, 0 0 0 1px rgba(255,255,255,.06)}
+  .screen{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;background:#f5f5f7}
+  .notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:5}
+  .sms-head{height:140px;background:#f0f0f3;border-bottom:1px solid #ddd;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;color:#111}
+  .avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#9aa3b5,#6b7385);display:grid;place-items:center;font:600 22px var(--sans);color:#fff;margin-bottom:6px}
+  .sms-head b{font:600 15px var(--sans)}
+  .sms-body{padding:22px 18px;color:#111}
+  .when{font:500 12px var(--sans);color:#8a8a8e;text-align:center;margin-bottom:14px}
+  .bubble{background:#e9e9eb;border-radius:22px;padding:14px 16px;font:400 19px/1.35 var(--sans);max-width:86%;transform-origin:left bottom}
+  .bubble a{color:#0a66ff;text-decoration:underline;word-break:break-all}
+  .typing{display:inline-flex;gap:6px;background:#e9e9eb;border-radius:22px;padding:16px 18px}
+  .typing i{width:9px;height:9px;border-radius:50%;background:#9a9aa0;display:block}
+  .fwd{display:inline-block;margin:0 0 10px;font:600 14px var(--mono);color:#fff;background:#c0281c;border-radius:99px;padding:6px 12px}
+  .bait-ui{position:absolute;inset:0;background:#f2eee4 url(assets/ui-phone.png) top center/100% auto no-repeat}
+
+  /* chamber */
+  .chamber{position:absolute;width:980px;height:610px;border-radius:20px;background:#0b0e14;overflow:hidden;
+    box-shadow:0 50px 120px rgba(0,0,0,.6), 0 0 0 1px rgba(143,178,255,.25), 0 0 80px rgba(80,120,255,.18)}
+  .bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#121722;border-bottom:1px solid #1e2533;font:500 16px var(--mono);color:#aab4c8}
+  .bar i{width:12px;height:12px;border-radius:50%;display:block;background:#3a4252}
+  .bar .pill{margin-left:auto;font:500 13px var(--mono);color:var(--green);border:1px solid rgba(61,220,132,.4);border-radius:99px;padding:5px 12px}
+  .view{position:absolute;top:52px;left:0;right:0;bottom:0;overflow:hidden}
+  .view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .clean{position:absolute;inset:0;display:grid;place-items:center;background:
+     linear-gradient(rgba(143,178,255,.06) 1px,transparent 1px) 0 0/40px 40px,
+     linear-gradient(90deg,rgba(143,178,255,.06) 1px,transparent 1px) 0 0/40px 40px,#0b0e14}
+  .clean div{font:500 26px var(--mono);color:var(--green);text-align:center}
+  .status{position:absolute;left:18px;bottom:16px;font:500 15px var(--mono);color:#cfd8ea;background:rgba(10,14,22,.85);padding:8px 12px;border-radius:8px;border:1px solid #273046}
+  .chip{position:absolute;font:500 22px var(--mono);color:#ffe9a8;background:rgba(20,16,4,.92);border:1px solid #6b5a1c;border-radius:10px;padding:10px 14px;white-space:nowrap}
+  .flash{position:absolute;inset:0;background:var(--red);mix-blend-mode:screen;opacity:0}
+
+  /* stamp */
+  .stamp{position:absolute;font:700 150px/1 var(--mono);color:var(--red);letter-spacing:.04em;padding:18px 36px 22px;
+    border:12px double var(--red);border-radius:16px;background:rgba(255,77,79,.08);text-align:center;
+    text-shadow:0 0 40px rgba(255,77,79,.35);box-shadow:0 0 60px rgba(255,77,79,.25)}
+  .stamp small{display:block;font:700 30px var(--mono);letter-spacing:.2em;margin-top:8px}
+  .caught{position:absolute;font:500 28px var(--mono);color:#ffd5d5;text-align:center;left:0;right:0}
+  .caught b{color:#fff}
+
+  .card{position:absolute;background:var(--cream);color:var(--ink);border-radius:14px;padding:16px 20px;font:500 22px/1.25 var(--sans);
+    box-shadow:0 24px 60px rgba(0,0,0,.4);white-space:nowrap}
+  .card small{display:block;font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7a7466;margin-bottom:6px}
+
+  /* rewind */
+  .rew{position:absolute;width:220px;height:220px;left:50%;top:50%;margin:-110px 0 0 -110px}
+  .counter{position:absolute;font:700 64px var(--mono);color:var(--green);text-align:center;left:0;right:0}
+
+  /* uncle */
+  .letter{position:absolute;width:720px;background:#fffdf3;color:#1c1b18;border-radius:6px;padding:40px 46px 46px;
+    box-shadow:0 40px 100px rgba(0,0,0,.5);transform-origin:center}
+  .letter small{display:block;font:500 15px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#8a7f60;margin-bottom:18px}
+  .letter p{font:400 42px/1.22 var(--serif);min-height:260px}
+  .letter .sig{font:italic 30px var(--serif);color:#6b6352;margin-top:14px}
+  .caret{display:inline-block;width:3px;height:38px;background:#1c1b18;vertical-align:-6px;margin-left:2px}
+
+  /* nodes */
+  .node{position:absolute;width:150px;text-align:center}
+  .node .ic{width:120px;height:120px;margin:0 auto;border-radius:30px;background:linear-gradient(160deg,#5b86ff,#2c4fd8);display:grid;place-items:center;
+    box-shadow:0 20px 50px rgba(30,60,200,.5), inset 0 2px 0 rgba(255,255,255,.35)}
+  .node .ic svg{width:56px;height:56px}
+  .node span{display:block;font:600 20px var(--mono);letter-spacing:.18em;margin-top:18px;color:#dfe7ff}
+  .node.red .ic{background:linear-gradient(160deg,#ff6b6b,#d62f35);box-shadow:0 20px 50px rgba(214,47,53,.5), inset 0 2px 0 rgba(255,255,255,.35)}
+
+  /* logo */
+  .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:2px solid rgba(143,178,255,.35);transform:translate(-50%,-50%)}
+  .badge{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-190px 0 0 -150px;border-radius:72px;
+    background:linear-gradient(160deg,#f6f2e8,#ddd5c2);display:grid;place-items:center;
+    box-shadow:0 0 0 6px rgba(143,178,255,.5), 0 0 120px rgba(110,150,255,.75), 0 40px 80px rgba(0,0,0,.5)}
+  .badge svg{width:150px;height:150px}
+  .wordmark{position:absolute;left:0;right:0;top:700px;text-align:center;font:700 96px/1 var(--mono);letter-spacing:.3em;padding-left:.3em}
+  .tagline{position:absolute;left:0;right:0;top:820px;text-align:center;font:italic 48px/1.1 var(--serif);color:#cfdaff}
+  .foot{position:absolute;left:0;right:0;top:960px;text-align:center;font:500 20px var(--mono);letter-spacing:.2em;color:#8fa2d8;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+
+  <!-- S1/S3 phone -->
+  <div class="phone" id="phone" style="left:750px;top:106px">
+    <div class="screen">
+      <div class="notch"></div>
+      <div id="sms">
+        <div class="sms-head"><div class="avatar">PB</div><b>Paylagoon Bank</b></div>
+        <div class="sms-body">
+          <div class="when">Today 9:41 AM</div>
+          <div class="typing" id="typing"><i></i><i></i><i></i></div>
+          <div class="fwd" id="fwd">↪ Forwarded to BAIT</div>
+          <div class="bubble" id="bubble">Paylagoon Bank: we noticed unusual activity on your account. It will be <b>suspended within 24 hours</b> unless you verify now:<br><a>paylagoon-verify.link/r1</a></div>
+        </div>
+      </div>
+      <div class="bait-ui" id="baitui"></div>
+    </div>
+  </div>
+
+  <div class="head" id="h1" style="left:150px;top:380px"><span class="tick"></span><span class="l"><span>One tap</span></span><span class="l"><span class="b">is all it takes.</span></span></div>
+  <div class="head center" id="h2" style="top:420px"><span class="l"><span>Don't tap it.</span></span></div>
+  <div class="head center" id="h3" style="top:420px"><span class="l"><span>Send it to <span class="r">BAIT.</span></span></span></div>
+
+  <!-- S3 chamber -->
+  <svg class="abs" id="wire" width="1920" height="1080" style="left:0;top:0;overflow:visible">
+    <defs><filter id="glowf"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path id="wirePath" d="M1330 560 C 1250 560, 1200 520, 1130 520" stroke="#8fb2ff" stroke-width="4" fill="none" filter="url(#glowf)" stroke-linecap="round"/>
+    <circle id="packet" r="9" fill="#fff" filter="url(#glowf)"/>
+  </svg>
+  <div class="chamber" id="chamber" style="left:140px;top:215px">
+    <div class="bar"><i></i><i></i><i></i><span style="margin-left:10px">bait-chamber</span><span style="color:#5d6a85">· Fly.io Sprite</span><span class="pill">no keys · no accounts</span></div>
+    <div class="view">
+      <img id="shotA" src="assets/bank-1.jpg">
+      <img id="shotB" src="assets/bank-2.jpg" style="opacity:0">
+      <div class="clean" id="clean" style="opacity:0"><div>✓ clean snapshot restored<br><span style="color:#7d8aa8;font-size:18px">nothing the page did survived</span></div></div>
+      <div class="flash" id="flash"></div>
+      <div class="status" id="status">opening link on a throwaway computer…</div>
+      <svg class="rew" id="rew" viewBox="0 0 100 100" style="opacity:0">
+        <circle cx="50" cy="50" r="40" stroke="rgba(61,220,132,.25)" stroke-width="6" fill="none"/>
+        <path d="M50 10 A40 40 0 1 0 90 50" stroke="#3ddc84" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M50 2 L50 18 L38 10 Z" fill="#3ddc84"/>
+      </svg>
+    </div>
+  </div>
+  <div class="chip" id="chip1" style="left:1150px;top:250px">password: BAIT-honey-6h4e</div>
+  <div class="chip" id="chip2" style="left:1150px;top:325px">otp: BAIT-honey-6h4e</div>
+
+  <div class="stamp" id="stamp" style="left:410px;top:300px">SCAM<small>RISK 100 / 100</small></div>
+  <div class="caught" id="caught" style="top:862px">caught: fake password → <b>collect.paylagoon-secure-verify.example</b></div>
+  <div class="card" id="c1" style="left:1240px;top:150px"><small>exhibit</small>2 redirects to hide the real site</div>
+  <div class="card" id="c2" style="left:1300px;top:330px"><small>exhibit</small>asks for password + OTP</div>
+  <div class="card" id="c3" style="left:1260px;top:510px"><small>exhibit</small>form posts to another site</div>
+  <div class="card" id="c4" style="left:1330px;top:690px"><small>exhibit</small>"suspended within 24 hours"</div>
+
+  <div class="head center" id="h4" style="top:96px;font-size:84px"><span class="l"><span>Then the computer is <span class="b">wiped.</span></span></span></div>
+  <div class="counter" id="counter" style="top:870px">0.0s</div>
+
+  <!-- S6 uncle -->
+  <div class="head" id="h5" style="left:150px;top:330px;font-size:92px"><span class="tick"></span><span class="l"><span>If it's a scam,</span></span><span class="l"><span class="b">Uncle keeps</span></span><span class="l"><span class="b">them busy.</span></span></div>
+  <div class="letter" id="letter" style="left:1040px;top:250px">
+    <small>Uncle mode · reply to the scammer</small>
+    <p><span id="type"></span><span class="caret" id="caret"></span></p>
+    <div class="sig">— Uncle Bartholomew, retired beekeeper</div>
+  </div>
+
+  <!-- S7 nodes -->
+  <svg class="abs" id="links" width="1920" height="1080" style="left:0;top:0;overflow:visible">
+    <path id="linkPath" d="M435 470 C 560 380, 710 380, 835 470 S 1110 560, 1235 470 S 1510 380, 1635 470" stroke="#8fb2ff" stroke-width="4" fill="none" filter="url(#glowf)" stroke-linecap="round"/>
+    <circle id="spark" r="10" fill="#fff" filter="url(#glowf)"/>
+  </svg>
+  <div class="node" id="n1" style="left:360px;top:410px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div><span>OPEN</span></div>
+  <div class="node" id="n2" style="left:760px;top:410px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div><span>INSPECT</span></div>
+  <div class="node red" id="n3" style="left:1160px;top:410px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10a4 4 0 1 1-4 4"/><circle cx="12" cy="2.5" r="1.2" fill="#fff"/></svg></div><span>BAIT</span></div>
+  <div class="node" id="n4" style="left:1560px;top:410px"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></div><span>WIPE</span></div>
+
+  <!-- S8 logo -->
+  <div class="ring" id="r1" style="width:420px;height:420px;margin-top:-40px"></div>
+  <div class="ring" id="r2" style="width:640px;height:640px;margin-top:-40px"></div>
+  <div class="ring" id="r3" style="width:900px;height:900px;margin-top:-40px"></div>
+  <div class="badge" id="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1b18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v9.2a4.3 4.3 0 1 1-4.3 4.3"/><path d="M7.7 16.3l-2 1.6"/><circle cx="12" cy="2.6" r="1.3" fill="#c0281c" stroke="none"/></svg></div>
+  <div class="wordmark" id="wordmark">BAIT</div>
+  <div class="tagline" id="tagline">The agent that clicks the link so you don't.</div>
+  <div class="foot" id="foot">Built on Fly.io Sprites · Hacksgiving 2026</div>
+
+  <div id="grain"></div>
+  <div id="vignette"></div>
+</div>
+
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const DURATION = 21;
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+const q = (s) => document.querySelector(s);
+const lines = (id) => q(id).querySelectorAll('.l > span');
+const updaters = [];
+
+// initial states
+gsap.set(['#h1','#h2','#h3','#h4','#h5'], { autoAlpha: 1 });
+gsap.set('.l > span', { yPercent: 110 });
+gsap.set('.tick', { scaleX: 0, transformOrigin: 'left center' });
+gsap.set('#phone', { x: 430, y: 900, rotateX: 25, rotateZ: -6, transformPerspective: 1600 });
+gsap.set('#typing', { scale: 0, transformOrigin: 'left bottom' });
+gsap.set('#bubble', { scale: 0.4, autoAlpha: 0, display: 'none' });
+gsap.set('#baitui', { autoAlpha: 0 });
+gsap.set('#fwd', { autoAlpha: 0, scale: 0.6, transformOrigin: 'left center' });
+gsap.set('#chamber', { autoAlpha: 0, scale: 0.85, y: 40 });
+gsap.set('#wirePath', { strokeDasharray: 400, strokeDashoffset: 400 });
+gsap.set('#packet', { autoAlpha: 0 });
+gsap.set(['#chip1','#chip2'], { autoAlpha: 0, x: 120 });
+gsap.set('#stamp', { autoAlpha: 0, scale: 3, rotate: -14 });
+gsap.set('#caught', { autoAlpha: 0, y: 20 });
+gsap.set(['#c1','#c2','#c3','#c4'], { autoAlpha: 0, x: 200, rotate: 6 });
+gsap.set(['#counter'], { autoAlpha: 0 });
+gsap.set('#letter', { autoAlpha: 0, y: 120, rotate: 4 });
+gsap.set('.node', { autoAlpha: 0, scale: 0.4, y: 40 });
+gsap.set('#linkPath', { strokeDasharray: 1300, strokeDashoffset: 1300 });
+gsap.set('#spark', { autoAlpha: 0 });
+gsap.set(['#badge'], { autoAlpha: 0, scale: 0.3, rotate: -20 });
+gsap.set(['.ring'], { autoAlpha: 0, scale: 0.5 });
+gsap.set(['#wordmark','#tagline','#foot'], { autoAlpha: 0, y: 30 });
+
+// ambient glow drift for the whole piece
+tl.to('#glow', { x: 260, y: 120, duration: DURATION, ease: 'sine.inOut' }, 0);
+
+/* S1: the text arrives (0 – 3.0) */
+tl.to('#phone', { y: 0, rotateX: 0, rotateZ: -4, duration: 1.1 }, 0.1)
+  .to('#typing', { scale: 1, duration: 0.3, ease: 'back.out(2)' }, 0.7)
+  .to('#typing i', { y: -6, duration: 0.25, stagger: { each: 0.1, repeat: 3, yoyo: true }, ease: 'sine.inOut' }, 0.8)
+  .set('#typing', { display: 'none' }, 1.35)
+  .set('#bubble', { display: 'block' }, 1.35)
+  .to('#bubble', { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(1.6)' }, 1.35)
+  .to('#h1 .tick', { scaleX: 1, duration: 0.5 }, 1.0)
+  .to(lines('#h1'), { yPercent: 0, duration: 0.7, stagger: 0.12 }, 1.05)
+  .to('#phone', { x: 470, rotateZ: 3, duration: 1.6, ease: 'sine.inOut' }, 1.2)
+  .to(lines('#h1'), { yPercent: -110, duration: 0.45, stagger: 0.06, ease: 'power3.in' }, 2.7)
+  .to('#h1 .tick', { scaleX: 0, duration: 0.3, ease: 'power2.in' }, 2.8);
+
+/* S2: don't tap it / send it to BAIT (3.0 – 5.6) */
+tl.to('#phone', { x: 1700, rotateZ: 14, filter: 'blur(14px)', duration: 0.45, ease: 'power4.in' }, 3.0)
+  .to(lines('#h2'), { yPercent: 0, duration: 0.6 }, 3.25)
+  .to(lines('#h2'), { yPercent: -110, duration: 0.4, ease: 'power3.in' }, 4.2)
+  .to(lines('#h3'), { yPercent: 0, duration: 0.6 }, 4.45)
+  .to(lines('#h3'), { yPercent: -110, duration: 0.4, ease: 'power3.in' }, 5.35);
+
+/* S3: the chamber opens the link (5.6 – 8.9) */
+tl.set('#fwd', { autoAlpha: 1, scale: 1 }, 5.6)
+  .set('#phone', { x: 820, y: 60, rotateZ: 6, scale: 0.86, filter: 'blur(14px)' }, 5.6)
+  .fromTo('#phone', { x: 1400 }, { x: 820, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', immediateRender: false }, 5.6)
+  .to('#chamber', { autoAlpha: 1, scale: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 5.75)
+  .to('#wirePath', { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 6.3)
+  .set('#packet', { autoAlpha: 1 }, 6.5);
+// packet travels along the wire (manual, deterministic)
+const wire = q('#wirePath'); const wireLen = wire.getTotalLength();
+const pk = { p: 0 };
+tl.to(pk, { p: 1, duration: 0.6, ease: 'power1.inOut' }, 6.5).to('#packet', { autoAlpha: 0, duration: 0.2 }, 7.1);
+updaters.push(() => { const pt = wire.getPointAtLength(wireLen * (1 - pk.p)); q('#packet').setAttribute('cx', pt.x); q('#packet').setAttribute('cy', pt.y); });
+tl.fromTo('#shotA', { scale: 1.15, filter: 'brightness(.4)' }, { scale: 1, filter: 'brightness(1)', duration: 1.2, immediateRender: false }, 6.8)
+  .to('#chip1', { autoAlpha: 1, x: 0, duration: 0.45 }, 7.4)
+  .to('#chip2', { autoAlpha: 1, x: 0, duration: 0.45 }, 7.55)
+  .to('#chip1', { x: -560, y: 230, scale: 0.6, autoAlpha: 0, duration: 0.6, ease: 'power3.in' }, 8.0)
+  .to('#chip2', { x: -560, y: 205, scale: 0.6, autoAlpha: 0, duration: 0.6, ease: 'power3.in' }, 8.1);
+const st = { n: 0 };
+const statusTexts = ['opening link on a throwaway computer…', 'typing fake login details…', 'request intercepted. nothing left the chamber'];
+tl.to(st, { n: 1, duration: 0.01 }, 7.5).to(st, { n: 2, duration: 0.01 }, 8.65);
+updaters.push(() => { q('#status').textContent = statusTexts[Math.round(st.n)]; });
+
+/* S4: the verdict (8.7 – 11.6) */
+tl.to('#flash', { opacity: 0.5, duration: 0.08 }, 8.65).to('#flash', { opacity: 0, duration: 0.35 }, 8.73)
+  .to('#shotB', { opacity: 1, duration: 0.15 }, 8.66)
+  .to('#phone', { x: 1500, autoAlpha: 0, filter: 'blur(10px)', duration: 0.4, ease: 'power3.in' }, 8.7)
+  .to('#wirePath', { autoAlpha: 0, duration: 0.2 }, 8.7)
+  .to('#chamber', { x: -60, scale: 0.92, duration: 0.6 }, 8.8)
+  .to('#shotB', { filter: 'brightness(.3)', duration: 0.3 }, 8.95)
+  .to('#stamp', { autoAlpha: 1, scale: 1, rotate: -6, duration: 0.28, ease: 'power4.in' }, 9.0)
+  .to('#stage', { x: 14, y: -10, duration: 0.05, repeat: 5, yoyo: true, ease: 'none' }, 9.28)
+  .set('#stage', { x: 0, y: 0 }, 9.6)
+  .to('#caught', { autoAlpha: 1, y: 0, duration: 0.5 }, 9.5)
+  .to(['#c1','#c2','#c3','#c4'], { autoAlpha: 1, x: 0, rotate: (i) => [-3, 2, -2, 3][i], duration: 0.6, stagger: 0.12, ease: 'back.out(1.4)' }, 9.7)
+  .to(['#c1','#c3'], { y: '-=16', duration: 1.6, ease: 'sine.inOut' }, 10.3)
+  .to(['#c2','#c4'], { y: '+=16', duration: 1.6, ease: 'sine.inOut' }, 10.3)
+  .to(['#c1','#c2','#c3','#c4'], { x: 500, autoAlpha: 0, duration: 0.4, stagger: 0.05, ease: 'power3.in' }, 11.5)
+  .to(['#stamp','#caught'], { autoAlpha: 0, scale: 0.9, duration: 0.35, ease: 'power2.in' }, 11.6);
+
+/* S5: the wipe (11.9 – 14.4) */
+tl.to('#chamber', { x: 330, y: 40, scale: 0.95, duration: 0.7, ease: 'power3.inOut' }, 11.8)
+  .to(lines('#h4'), { yPercent: 0, duration: 0.6 }, 12.0)
+  .to('#rew', { opacity: 1, duration: 0.2 }, 12.3)
+  .to('#rew', { rotate: -720, transformOrigin: '50% 50%', duration: 1.3, ease: 'power2.inOut' }, 12.3)
+  .to(['#shotB','#shotA'], { filter: 'blur(18px) grayscale(1)', opacity: 0, duration: 0.9, ease: 'power2.in' }, 12.4)
+  .set('#status', { autoAlpha: 0 }, 12.4)
+  .to('#rew', { opacity: 0, duration: 0.2 }, 13.55)
+  .to('#clean', { opacity: 1, duration: 0.35 }, 13.6)
+  .to('#counter', { autoAlpha: 1, duration: 0.3 }, 12.3);
+const ct = { v: 0 };
+tl.to(ct, { v: 2.7, duration: 1.3, ease: 'power1.inOut' }, 12.3);
+updaters.push(() => { q('#counter').textContent = '⟲ ' + ct.v.toFixed(1) + 's'; });
+tl.to(lines('#h4'), { yPercent: -110, duration: 0.4, ease: 'power3.in' }, 14.25)
+  .to(['#chamber','#counter'], { autoAlpha: 0, y: '+=60', duration: 0.45, ease: 'power3.in' }, 14.25);
+
+/* S6: Uncle (14.6 – 17.3) */
+tl.to('#h5 .tick', { scaleX: 1, duration: 0.4 }, 14.6)
+  .to(lines('#h5'), { yPercent: 0, duration: 0.65, stagger: 0.1 }, 14.65)
+  .to('#letter', { autoAlpha: 1, y: 0, rotate: 1.5, duration: 0.8, ease: 'expo.out' }, 14.8);
+const uncle = "Oh hello dear! Before I click anything, which button is the 'internet'? The blue one or the little house?";
+const ty = { n: 0 };
+tl.to(ty, { n: uncle.length, duration: 1.9, ease: 'none' }, 15.2);
+updaters.push(() => { q('#type').textContent = uncle.slice(0, Math.round(ty.n)); q('#caret').style.opacity = (Math.floor(tl.time() * 3) % 2 === 0 || ty.n < uncle.length) ? 1 : 0; });
+tl.to(lines('#h5'), { yPercent: -110, duration: 0.4, stagger: 0.05, ease: 'power3.in' }, 17.25)
+  .to('#h5 .tick', { scaleX: 0, duration: 0.3 }, 17.3)
+  .to('#letter', { x: 600, rotate: 10, autoAlpha: 0, filter: 'blur(8px)', duration: 0.45, ease: 'power3.in' }, 17.25);
+
+/* S7: how it works (17.6 – 19.0) */
+tl.to('.node', { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, stagger: 0.12, ease: 'back.out(1.7)' }, 17.6)
+  .to('#linkPath', { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 17.8)
+  .set('#spark', { autoAlpha: 1 }, 17.8);
+const link = q('#linkPath'); const linkLen = link.getTotalLength();
+const sp = { p: 0 };
+tl.to(sp, { p: 1, duration: 0.9, ease: 'power2.inOut' }, 17.8).to('#spark', { autoAlpha: 0, duration: 0.2 }, 18.7);
+updaters.push(() => { const pt = link.getPointAtLength(linkLen * sp.p); q('#spark').setAttribute('cx', pt.x); q('#spark').setAttribute('cy', pt.y); });
+tl.to('.node', { x: (i) => [525, 125, -275, -675][i], y: 30, scale: 0.2, autoAlpha: 0, duration: 0.45, ease: 'power3.in', stagger: 0.03 }, 18.8)
+  .to('#linkPath', { autoAlpha: 0, duration: 0.3 }, 18.8);
+
+/* S8: logo (19.2 – 21) */
+tl.to('#badge', { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.8, ease: 'back.out(1.6)' }, 19.15)
+  .to('.ring', { autoAlpha: 1, scale: 1, duration: 1.2, stagger: 0.12, ease: 'expo.out' }, 19.2)
+  .to('.ring', { autoAlpha: 0.25, duration: 0.8 }, 20.0)
+  .to('#wordmark', { autoAlpha: 1, y: 0, duration: 0.6 }, 19.55)
+  .to('#tagline', { autoAlpha: 1, y: 0, duration: 0.6 }, 19.8)
+  .to('#foot', { autoAlpha: 1, y: 0, duration: 0.6 }, 20.05)
+  .to({}, { duration: 0.01 }, DURATION);
+
+window.DURATION = DURATION;
+window.seek = (t) => { tl.seek(t, false); updaters.forEach((f) => f()); };
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))]);
+window.seek(0);
+// live preview: ?play
+if (location.search.includes('play')) { const t0 = performance.now(); const loop = () => { const t = ((performance.now() - t0) / 1000) % DURATION; window.seek(t); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

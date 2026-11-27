@@ -1,0 +1,8 @@
+node_modules/
+data/
+.sprite
+.env
+.DS_Store
+video/out/frames/
+video/out/still-*.png
+video/out/sheet*.jpg
