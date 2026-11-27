@@ -34,7 +34,7 @@ It opens the link on a throwaway @flydotio Sprite, types in fake login details t
 
 If it's a scam, Uncle Bartholomew writes back 🐝
 
-bait-hq-b6273.sprites.app
+bait-hq2-b6273.sprites.app
 ```
 Attach: `video/out/bait-motion.mp4`
 
@@ -55,7 +55,7 @@ Built in 3 days for #Hacksgiving. Code: github.com/reactjay/BAIT-HACKATHON
 
 ## Google Form answers
 - **Code:** `github.com/reactjay/BAIT-HACKATHON`
-- **Demo:** link to the X post (it has the video) + live site https://bait-hq-b6273.sprites.app
+- **Demo:** link to the X post (it has the video) + live site https://bait-hq2-b6273.sprites.app
 - **Description (1–2 sentences):**
   > BAIT is a personal agent that opens suspicious links for you on a disposable Fly.io Sprite, feeds the page fake credentials to catch where it sends them, then restores the Sprite to a clean checkpoint. A second Sprite runs the app and reaches AI through Sprites connectors, so no keys ever touch the machine that opens the link, and if it's a scam, Uncle Bartholomew writes back to waste the scammer's time.
 

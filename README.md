@@ -2,7 +2,7 @@
 
 Got a text or email with a link you don't trust? Paste it into BAIT. It opens the link on a **throwaway Fly.io Sprite**, records what the page does, types in **fake login details** to see where they get sent, then **wipes the Sprite back to a clean snapshot**. If it's a scam, Uncle Bartholomew (a chatty retired beekeeper) can write back to the scammer and waste their time.
 
-**Live:** https://bait-hq-b6273.sprites.app · Built for Fly.io Hacksgiving 2026.
+**Live:** https://bait-hq2-b6273.sprites.app · Built for Fly.io Hacksgiving 2026.
 
 ## How it works
 

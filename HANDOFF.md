@@ -57,7 +57,7 @@ Every connector call has a **local fallback** so the demo works even if a connec
 - [x] Code scaffold (tested locally, all demos pass)
 - [x] Connectors: Gemini (working), Ollama (402, no credits); policy bait-hq only
 - [x] Frontend redesign + copy rewrite
-- [x] Deployed: https://bait-hq-b6273.sprites.app (live scans working; chamber checkpoint v14)
+- [x] Deployed: https://bait-hq2-b6273.sprites.app (bait-hq storage broke on Fly side 2026-11-27 ~21:40 WAT; rebuilt as bait-hq2) (live scans working; chamber checkpoint v14)
 - [x] 5 test messages (lab) verified live
 - [x] Motion graphic video/out/bait-motion.mp4
 - [x] README.md + SUBMISSION.md

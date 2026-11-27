@@ -1,6 +1,6 @@
 // Captures crisp screenshots of the live BAIT UI for the motion graphic.
 import { chromium } from 'playwright';
-const B = 'https://bait-hq-b6273.sprites.app';
+const B = 'https://bait-hq2-b6273.sprites.app';
 const out = new URL('./assets/', import.meta.url).pathname;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
