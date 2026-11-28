@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BAIT thread cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+  :root{--blue:#8fb2ff;--red:#ff5a5c;--green:#3ddc84;--cream:#f2eee4;--ink:#1c1b18;
+        --mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif;--serif:"Instrument Serif",serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#111;padding:40px;display:flex;flex-direction:column;gap:40px;align-items:center}
+  .card{position:relative;width:1200px;height:675px;overflow:hidden;color:#fff;font-family:var(--sans);
+    background:radial-gradient(900px 600px at 55% 40%, #1d3383 0%, #0f1c50 45%, #070c27 100%)}
+  .card::after{content:"";position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .top{position:absolute;left:56px;right:56px;top:38px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--mono);letter-spacing:.14em;color:#9fb1e6}
+  .top b{color:#fff;letter-spacing:.3em;font-weight:700}
+  .foot{position:absolute;left:56px;right:56px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--mono);color:#9fb1e6}
+  .me{display:flex;align-items:center;gap:12px}
+  .me img{width:46px;height:46px;border-radius:50%;border:2px solid rgba(143,178,255,.7);box-shadow:0 0 18px rgba(80,200,255,.45)}
+  .me span{color:#dfe7ff}
+  h1{position:absolute;left:56px;top:96px;font:700 52px/1.02 var(--sans);letter-spacing:-.02em;text-transform:uppercase;max-width:1080px}
+  h1 .b{color:var(--blue)} h1 .r{color:var(--red)}
+  .tick{display:block;width:44px;height:4px;background:var(--blue);margin-bottom:18px}
+  .browser{position:absolute;border-radius:12px;overflow:hidden;background:#0b0e14;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(143,178,255,.25)}
+  .browser .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#121722;border-bottom:1px solid #1e2533;font:500 12px var(--mono);color:#8b96ad}
+  .browser .bar i{width:9px;height:9px;border-radius:50%;background:#3a4252;display:block}
+  .browser img{display:block;width:100%}
+  .label{position:absolute;font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#9fb1e6}
+  .mono{font-family:var(--mono)}
+
+  /* 1 cover */
+  .c1 .word{position:absolute;left:56px;top:150px;font:700 120px/1 var(--mono);letter-spacing:.24em}
+  .c1 .tag{position:absolute;left:58px;top:300px;font:italic 46px/1.12 var(--serif);color:#dbe4ff;max-width:560px}
+  .c1 .sub{position:absolute;left:58px;top:430px;font:400 20px/1.45 var(--sans);color:#b6c4ec;max-width:540px}
+  .phone{position:absolute;width:300px;height:620px;border-radius:46px;background:#0b0b0f;padding:10px;transform:rotate(6deg);
+    box-shadow:0 40px 90px rgba(0,0,0,.6), inset 0 0 0 2px #2a2a33}
+  .phone .scr{width:100%;height:100%;border-radius:37px;overflow:hidden;background:#f2eee4 url(assets/ui-phone.png) top center/100% auto no-repeat}
+
+  /* 2 intercept */
+  .arrow{position:absolute;font:700 54px var(--sans);color:var(--red)}
+  .caught{position:absolute;left:56px;right:56px;bottom:78px;text-align:center;font:500 22px var(--mono);color:#ffd2d2}
+  .caught b{color:#fff}
+
+  /* 3 verdict */
+  .stats{position:absolute;left:660px;top:250px;display:flex;flex-direction:column;gap:14px;width:480px}
+  .stat{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid rgba(143,178,255,.2);padding-bottom:12px}
+  .stat b{font:700 34px var(--mono);min-width:150px}
+  .stat span{font:400 19px var(--sans);color:#c9d5f5}
+  .stamp{display:inline-block;font:700 34px var(--mono);color:var(--red);border:5px double var(--red);border-radius:6px;padding:4px 12px;transform:rotate(-4deg)}
+  .crop{position:absolute;left:56px;top:232px;width:560px;height:350px;border-radius:12px;overflow:hidden;background:#f2eee4;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .crop img{position:absolute;width:1100px;left:-380px;top:-246px}
+
+  /* 4 tests */
+  .grid{position:absolute;left:56px;right:56px;top:230px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  .tile{background:rgba(10,16,40,.75);border:1px solid rgba(143,178,255,.22);border-radius:12px;overflow:hidden}
+  .tile .th{height:130px;background:#0b0e14 center/cover no-repeat}
+  .tile .th.safe{background:#fbfaf6;display:grid;place-items:center;color:#222;font:italic 18px var(--serif);padding:10px;text-align:center}
+  .tile .tx{padding:12px 12px 14px}
+  .tile .nm{font:600 17px var(--sans);margin-bottom:8px}
+  .tile .vd{display:inline-block;font:700 14px var(--mono);padding:3px 7px;border:2px solid currentColor;border-radius:4px;margin-bottom:8px}
+  .tile .wh{font:400 14px/1.35 var(--sans);color:#c3cfef}
+  .scam{color:var(--red)} .clean{color:var(--green)}
+
+  /* 5 architecture */
+  .box{position:absolute;border-radius:14px;padding:18px 20px;background:rgba(10,16,40,.8);border:1.5px solid rgba(143,178,255,.4)}
+  .box h3{font:700 20px var(--mono);margin-bottom:6px}
+  .box p{font:400 15px/1.4 var(--sans);color:#c3cfef}
+  .box.red{border-color:rgba(255,90,92,.6)} .box.green{border-color:rgba(61,220,132,.6)}
+  .pill{display:inline-block;font:600 12px var(--mono);border-radius:99px;padding:3px 9px;margin-top:8px;border:1px solid currentColor}
+  svg.wires{position:absolute;left:0;top:0}
+
+  /* 6 uncle */
+  .letter{position:absolute;left:520px;top:120px;width:610px;background:#fffdf3;color:#1c1b18;border-radius:6px;padding:30px 34px;transform:rotate(1.5deg);box-shadow:0 40px 90px rgba(0,0,0,.55)}
+  .letter small{display:block;font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#8a7f60;margin-bottom:14px}
+  .letter .scam-msg{font:400 15px/1.4 var(--sans);background:#f7e9e7;border:1px solid #e6c9c4;padding:10px 12px;margin-bottom:14px;color:#3a2a28}
+  .letter p{font:400 25px/1.25 var(--serif)}
+  .letter .sig{font:italic 20px var(--serif);color:#6b6352;margin-top:12px}
+</style>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="card c1" id="card-1">
+  <div class="top"><b>BAIT</b><span>01 / 06</span></div>
+  <div class="word">BAIT</div>
+  <div class="tag">The agent that clicks the link so you don't.</div>
+  <div class="sub">Paste a sketchy text. BAIT opens the link on a throwaway Fly.io Sprite, catches where your details would have gone, then wipes the machine clean.</div>
+  <div class="phone" style="left:790px;top:58px;width:262px;height:540px;border-radius:42px"><div class="scr"></div></div>
+  <div class="foot"><div class="me"><img src="assets/avatar.jpg"><span>Fly.io Hacksgiving 2026</span></div><span>bait-hq2-b6273.sprites.app</span></div>
+</section>
+
+<!-- 2 · intercept -->
+<section class="card" id="card-2">
+  <div class="top"><b>BAIT</b><span>02 / 06</span></div>
+  <h1><span class="tick"></span>We typed a fake password.<br><span class="r">Here's where it tried to send it.</span></h1>
+  <div class="label" style="left:56px;top:236px">A · the page a victim sees</div>
+  <div class="browser" style="left:56px;top:262px;width:430px"><div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">bait-chamber · Fly.io Sprite</span></div><img src="assets/bank-1.jpg"></div>
+  <div class="arrow" style="left:572px;top:368px">→</div>
+  <div class="label" style="left:714px;top:236px">B · after BAIT took the bait</div>
+  <div class="browser" style="left:714px;top:262px;width:430px"><div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">request intercepted</span></div><img src="assets/bank-2.jpg"></div>
+  <div class="caught">fake password → <b>collect.paylagoon-secure-verify.example</b> · blocked</div>
+  <div class="foot"><div class="me"><img src="assets/avatar.jpg"><span>Fly.io Hacksgiving 2026</span></div><span>honeytokens, never real details</span></div>
+</section>
+
+<!-- 3 · verdict + wipe -->
+<section class="card" id="card-3">
+  <div class="top"><b>BAIT</b><span>03 / 06</span></div>
+  <h1><span class="tick"></span>A plain verdict.<br><span class="b">Then the computer is wiped.</span></h1>
+  <div class="crop"><img src="assets/ui-case.png"></div>
+  <div class="stats">
+    <div class="stat"><b><span class="stamp">SCAM</span></b><span>risk 100 / 100</span></div>
+    <div class="stat"><b>~8s</b><span>from paste to verdict</span></div>
+    <div class="stat"><b style="color:var(--green)">2.7s</b><span>to restore the clean snapshot</span></div>
+    <div class="stat"><b>0</b><span>keys or accounts on the machine that opened the link</span></div>
+  </div>
+  <div class="foot"><div class="me"><img src="assets/avatar.jpg"><span>Fly.io Hacksgiving 2026</span></div><span>sprite restore bait-chamber v20</span></div>
+</section>
+
+<!-- 4 · five tests -->
+<section class="card" id="card-4">
+  <div class="top"><b>BAIT</b><span>04 / 06</span></div>
+  <h1><span class="tick"></span>Five test scams.<br><span class="b">Five catches. One clean.</span></h1>
+  <div class="grid">
+    <div class="tile"><div class="th" style="background-image:url(assets/bank-1.jpg)"></div><div class="tx"><div class="nm">Bank alert</div><span class="vd scam">SCAM 100</span><div class="wh">fake password caught heading off-site</div></div></div>
+    <div class="tile"><div class="th" style="background-image:url(assets/parcel-1.jpg)"></div><div class="tx"><div class="nm">Parcel fee</div><span class="vd scam">SCAM 80</span><div class="wh">fake card number caught</div></div></div>
+    <div class="tile"><div class="th" style="background-image:url(assets/crypto-1.jpg)"></div><div class="tx"><div class="nm">Crypto airdrop</div><span class="vd scam">SCAM 88</span><div class="wh">fake recovery phrase caught</div></div></div>
+    <div class="tile"><div class="th" style="background-image:url(assets/job-1.jpg)"></div><div class="tx"><div class="nm">Job offer</div><span class="vd scam">SCAM 50</span><div class="wh">Offer_Letter.pdf.exe download blocked</div></div></div>
+    <div class="tile"><div class="th safe">Community garden: December newsletter</div><div class="tx"><div class="nm">Normal link</div><span class="vd clean">CLEAN</span><div class="wh">no red flags, no false alarm</div></div></div>
+  </div>
+  <div class="foot"><div class="me"><img src="assets/avatar.jpg"><span>Fly.io Hacksgiving 2026</span></div><span>all fake brands, hosted by BAIT</span></div>
+</section>
+
+<!-- 5 · architecture -->
+<section class="card" id="card-5">
+  <div class="top"><b>BAIT</b><span>05 / 06</span></div>
+  <h1><span class="tick"></span>Two Sprites.<br><span class="b">The scary one holds nothing.</span></h1>
+  <svg class="wires" width="1200" height="675">
+    <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fb2ff"/></marker>
+      <filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="M196 396 L 262 396" stroke="#8fb2ff" stroke-width="3" fill="none" marker-end="url(#ah)" filter="url(#gl)"/>
+    <path d="M556 360 C 620 320, 660 300, 716 296" stroke="#8fb2ff" stroke-width="3" fill="none" marker-end="url(#ah)" filter="url(#gl)"/>
+    <path d="M556 430 C 620 470, 660 490, 716 494" stroke="#8fb2ff" stroke-width="3" fill="none" marker-end="url(#ah)" filter="url(#gl)"/>
+    <path d="M1012 268 C 1070 268, 1070 322, 1016 322" stroke="#3ddc84" stroke-width="3" fill="none" marker-end="url(#ah)" stroke-dasharray="6 6"/>
+  </svg>
+  <div class="box" style="left:56px;top:348px;width:140px;text-align:center"><h3>you</h3><p>paste a message</p></div>
+  <div class="box" style="left:266px;top:318px;width:290px"><h3>bait-hq2</h3><p>The app. Public URL, a Sprites service that sleeps and wakes on request.</p></div>
+  <div class="box red" style="left:720px;top:222px;width:290px"><h3>bait-chamber</h3><p>Opens the link in headless Chromium, fills honeytokens, catches the request.</p><span class="pill" style="color:#ff8a8c">no keys · no connectors</span></div>
+  <div class="box green" style="left:720px;top:420px;width:290px"><h3>Sprites gateway</h3><p>Gemini writes the summary. The API key stays in Fly's vault, never on a Sprite.</p><span class="pill" style="color:#3ddc84">connector</span></div>
+  <div class="label" style="left:1076px;top:270px;color:#3ddc84;font-size:12px;width:110px;line-height:1.5">restore<br>clean<br>snapshot</div>
+  <div class="foot"><div class="me"><img src="assets/avatar.jpg"><span>Fly.io Hacksgiving 2026</span></div><span>github.com/reactjay/BAIT-HACKATHON</span></div>
+</section>
+
+<!-- 6 · uncle -->
+<section class="card" id="card-6">
+  <div class="top"><b>BAIT</b><span>06 / 06</span></div>
+  <h1 style="max-width:470px;font-size:50px"><span class="tick"></span>If it's a scam,<br><span class="b">it writes back.</span></h1>
+  <div style="position:absolute;left:58px;top:290px;max-width:420px;font:400 20px/1.45 var(--sans);color:#c3cfef">Uncle Bartholomew is a retired beekeeper who is always about to pay and never does. He never shares real details.</div>
+  <div class="letter">
+    <small>Scammer</small>
+    <div class="scam-msg">Kindly send the card number and the code we texted you so we can release your parcel today.</div>
+    <small>Uncle Bartholomew · written by Gemini via Sprites connector</small>
+    <p>Now, about that card. I pulled it out of my leather billfold, but my good reading spectacles fell behind the separator in the honey shed. I see some numbers... 4, 7, 2... no, fiddlesticks, that's the humidity reading from my barometer!</p>
+    <div class="sig">Could you tell me what size the box is first, dear?</div>
+  </div>
+  <div class="foot"><div class="me"><img src="assets/avatar.jpg"><span>Fly.io Hacksgiving 2026</span></div><span>try it: bait-hq2-b6273.sprites.app</span></div>
+</section>
+
+</body>
+</html>
