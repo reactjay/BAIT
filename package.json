@@ -1,23 +1,32 @@
 {
   "name": "bait",
-  "version": "0.1.0",
-  "description": "BAIT: the agent that clicks the link so you don't. Fly.io Hacksgiving 2026.",
+  "version": "1.0.0",
+  "description": "The agent that clicks the link so you don't. Opens suspicious links on a disposable Fly.io Sprite, catches where phishing pages send your details, then wipes the Sprite.",
+  "license": "MIT",
   "type": "module",
   "private": true,
-  "scripts": {
-    "start": "node src/server.js",
-    "detonate": "node src/detonate.js",
-    "setup:browser": "npx playwright install --with-deps chromium"
-  },
+  "repository": "github:reactjay/BAIT-HACKATHON",
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "CHAMBER_MODE=local node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "smoke": "node scripts/smoke.mjs",
+    "format": "prettier --write src public test scripts video/*.mjs",
+    "setup:browser": "playwright install --with-deps chromium",
+    "deploy:hq": "deploy/setup-hq.sh",
+    "video:render": "node video/render.mjs",
+    "video:stills": "node video/render.mjs --stills"
+  },
   "dependencies": {
-    "@anthropic-ai/sdk": "latest",
-    "express": "^4.21.2",
-    "playwright": "^1.49.1"
+    "@anthropic-ai/sdk": "^1.14.0",
+    "express": "^4.22.3",
+    "playwright": "^1.65.1"
   },
   "devDependencies": {
-    "gsap": "^3.12.5"
+    "gsap": "^3.12.5",
+    "prettier": "^3.3.3"
   }
 }

@@ -1,9 +1,11 @@
-# BAIT progress log
+# BAIT build log
+
+A running log written during Hacksgiving week (Nov 27–29, 2026) so work could be handed between sessions.
 
 Append a dated entry after every meaningful step: what was done, commands run, results, blockers, next step.
 
 ## 2026-11-27 (Fri)
-- Chose idea BAIT (see HANDOFF.md). Created `~/Documents/bait-hackathon`, wrote HANDOFF.md + PROGRESS.md + CLAUDE.md.
+- Chose idea BAIT (see docs/dev/handoff.md). Created `~/Documents/bait-hackathon`, wrote docs/dev/handoff.md + docs/dev/build-log.md + CLAUDE.md.
 - Machine: macOS, Homebrew, Node v26.5.0, Python 3.15.2. flyctl/sprite CLIs not installed yet.
 - Installed Sprite CLI (`~/.local/bin/sprite`, v2026-11-03) after reviewing install.sh. `brew install flyctl` started (not strictly needed; Sprites use `sprite`).
 - User already has a Fly.io account (dashboard shows $1 starter credit, no card). `sprite login` started — waiting for user to approve in browser. If it expired, rerun `~/.local/bin/sprite login` and give the user the printed link.
@@ -17,11 +19,11 @@ Append a dated entry after every meaningful step: what was done, commands run, r
   - `src/lab.js` — our own fake demo pages: `/lab/r1`→`/lab/r2`→`/lab/phish` (fictional "Paylagoon Bank"), `/lab/safe`.
   - `src/server.js` + `public/index.html` — HQ web app/API on :8080.
 - `npm install` done. `npx playwright install chromium` running.
-- NEXT: local test (`CHAMBER_MODE=local npm start`, open http://localhost:8080, run both demos). Then after login: create sprites `bait-hq` + `bait-chamber` (see "Deploy plan" in HANDOFF.md).
+- NEXT: local test (`CHAMBER_MODE=local npm start`, open http://localhost:8080, run both demos). Then after login: create sprites `bait-hq` + `bait-chamber` (see "Deploy plan" in docs/dev/handoff.md).
 - LOCAL TEST PASSED (CHAMBER_MODE=local): phish demo `/lab/r1` → SCAM 100/100, 2 redirects, honeytoken exfil to `collect.paylagoon-secure-verify.example` caught; safe demo → LOOKS SAFE 0; Uncle reply works (canned, no LLM locally); memory recall works.
 - Fixes: email fields no longer filled with card number; navigation exfil now fulfilled with a "🪝 BAIT intercepted this" page (nice 2nd screenshot) instead of a blank abort.
 - Note: python's json needs strict=False to parse scan JSON (page text has control chars) — only matters for ad-hoc curl checks.
-- STILL BLOCKED: `sprite login` waiting for user approval (link printed in the background task). NEXT: once logged in, follow "Deploy plan" in HANDOFF.md.
+- STILL BLOCKED: `sprite login` waiting for user approval (link printed in the background task). NEXT: once logged in, follow "Deploy plan" in docs/dev/handoff.md.
 - `sprite login` OK (2nd link; 1st expired). Org: `japlaze`. flyctl also installed via brew (unused).
 - Created **bait-chamber** (Ubuntu 26.04, Node 24). NOTE: `sprite file push` fails with "directory does not exist" → copy code with a tar stream instead:
   `COPYFILE_DISABLE=1 tar --no-xattrs -czf - package.json package-lock.json src public | sprite exec -s <name> --stdin -- tar xzf - -C /home/sprite/bait`
@@ -34,7 +36,7 @@ Append a dated entry after every meaningful step: what was done, commands run, r
   `~/.local/bin/sprite exec -s bait-hq --stdin -- /home/sprite/.local/bin/sprite auth setup --token "PASTE_TOKEN" </dev/null`
   (Agent must not handle the token itself.) Then restart: `sprite exec -s bait-hq --stdin -- sprite-env services restart bait </dev/null`.
 - To redeploy code to HQ: tar-stream src/public as above, then `sprite-env services restart bait`.
-- User ran HQ token setup themselves (token was pasted in chat → advise rotating it after the hackathon). HQ sprite CLI now authed as org japlaze.
+- User ran HQ token setup themselves. HQ sprite CLI now authed as org japlaze.
 - BUG FIXED: chamber "ready" ping hung on `sprite exec` confirm prompt → all `sprite exec` calls now pass `--stdin` and close stdin. Added `ensureReady()` (wake chamber before each scan, retry once on "failed to connect"). Rewind time = `sprite restore` duration (~2.5s). Server marks cases left "running" by a restart as interrupted.
 - BUG FIXED: chamber sometimes got a temporary 502 from HQ's public URL → detonate.js retries goto once on 502/"isn't answering". Intercept page now utf-8 (emoji was garbled).
 - IMPORTANT: detonate.js lives in the chamber, and the chamber resets every scan. After changing detonate.js: tar-push src to bait-chamber, `sprite checkpoint create -s bait-chamber`, then recreate the HQ service with CHAMBER_CHECKPOINT=<new id>. **Current clean checkpoint: v14.**
@@ -60,7 +62,7 @@ Append a dated entry after every meaningful step: what was done, commands run, r
 - Wrote README.md and SUBMISSION.md (deadline math, Sat/Sun timeline, X post + replies, form answers).
 - RISK: rules require ≥1 connector actually used; Ollama returns 402. Need Gemini (free) or credits before submitting.
 - NEXT: Gemini connector → test → GitHub repo (ask user) → screen recording → X post → form.
-- Gemini connector added by user (id JE-gieXE3zEZpJYajm6Smw, policy bait-hq). WORKS via gateway: summaries + Uncle (model auto-picked: gemini-flash-latest). **Connector requirement met.** (User's first key started with "AQ." → Fly said invalid; AI Studio Gemini keys start with "AIza". User pasted keys in chat → advise deleting/rotating after.)
+- Gemini connector added by user (id JE-gieXE3zEZpJYajm6Smw, policy bait-hq). WORKS via gateway: summaries + Uncle (model auto-picked: gemini-flash-latest). **Connector requirement met.** (Note: AI Studio Gemini keys start with "AIza"; other Google key types are rejected.)
 - Speed: AI summary is now async (`judge()` returns rules verdict + `ai` promise; server `trackAi()` swaps in the AI text; page shows "An AI-written summary is on the way" and keeps polling while `ai_pending`). Gemini tried before Ollama, thinking off (retries without thinkingConfig on 400).
 - Live timing now: verdict 8s, wipe done 11s, Gemini summary ~54s.
 - Final video rendered: video/out/bait-motion.mp4 (21s, 1080p, 8MB), sent to user.
@@ -70,5 +72,10 @@ Append a dated entry after every meaningful step: what was done, commands run, r
 - Rebuilt HQ as **bait-hq2** with new script `deploy/setup-hq.sh <name> <checkpoint>` (create sprite, tar-push code, npm ci, install sprite CLI, create service, make URL public). **New live URL: https://bait-hq2-b6273.sprites.app.** Connector policies (name_prefix bait-hq) cover bait-hq2, Gemini visible. Docs/README/SUBMISSION updated to the new URL.
 - bait-hq2 needs a Sprites token (user runs `sprite exec -s bait-hq2 --stdin -- /home/sprite/.local/bin/sprite auth setup --token "TOKEN" </dev/null`). Old scan history was lost with bait-hq.
 - Old bait-hq came back (Fly recovered its storage) while bait-hq2 was live → two HQs sharing one chamber made scans wait on each other. Decision: **bait-hq2 is the only real HQ.** Old bait-hq now runs a tiny `redirect` service (/home/sprite/redirect.js) that 301s to https://bait-hq2-b6273.sprites.app.
-- User set up the Sprites token on bait-hq2 (token was pasted in chat again → delete after submission).
+- User set up the Sprites token on bait-hq2.
 - 5 test messages on bait-hq2: bank SCAM 100 · parcel SCAM 80 · crypto SCAM 88 · job SCAM 50 · safe CLEAN 0. First two ~1 min (chamber busy with old HQ's queue), then 7–13s each.
+
+## 2026-11-28 (Sat)
+- Repo cleanup for judges: docs moved to `docs/` (`docs/dev/handoff.md`, `docs/dev/build-log.md`, `docs/sprites-notes.md`); `SUBMISSION.md` kept local-only (gitignored); README rewritten with demo GIF, app screenshot, architecture, Sprites-feature table, test table; MIT LICENSE; Prettier config + formatted code; `src/extract.js` split out of server.js.
+- Tests: `npm test` (8 unit tests, node:test) and `npm run smoke` (starts BAIT in local mode, runs the five lab messages, all pass). Scripts: dev, format, deploy:hq, video:render, video:stills.
+- Deployed tidied src/public to bait-hq2; live bank scan SCAM 100 (61s, chamber was asleep overnight). Chamber not re-snapshotted (detonate.js change was formatting only).

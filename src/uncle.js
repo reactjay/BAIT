@@ -16,12 +16,14 @@ Keep each reply under 120 words. Plain text, no markdown.`;
 const CANNED = [
   "Oh hello dear! I got your message. My nephew Desmond says I should be careful but you sound very nice. Before I click anything, which button is the 'internet'? The blue one or the one that looks like a little house? Also, are you also with the bank that gave me the calendar with the ducks on it?",
   "I tried to type my details but the bees got into the kitchen again, and by the time I came back the computer had gone to sleep. Do I need to wake it up or will it wake up on its own like my cat? Please explain slowly, I'm writing it all down on the back of an envelope.",
-  "Good news! I found my reading glasses (they were on my head). Bad news, the bank is closed today for the annual goat parade. Can I pay you in antique doorknobs? I have a very nice brass one from 1911.",
+  'Good news! I found my reading glasses (they were on my head). Bad news, the bank is closed today for the annual goat parade. Can I pay you in antique doorknobs? I have a very nice brass one from 1911.',
 ];
 
 export async function uncleReply(transcript) {
   const convo = transcript.map((m) => `${m.from === 'scammer' ? 'SCAMMER' : 'UNCLE'}: ${m.text}`).join('\n\n');
-  const r = await chat(UNCLE_SYSTEM, `Conversation so far:\n\n${convo}\n\nWrite Uncle Bartholomew's next reply.`, { maxTokens: 1500 });
+  const r = await chat(UNCLE_SYSTEM, `Conversation so far:\n\n${convo}\n\nWrite Uncle Bartholomew's next reply.`, {
+    maxTokens: 1500,
+  });
   if (r) return { text: r.text, provider: r.provider };
   const n = transcript.filter((m) => m.from === 'uncle').length;
   return { text: CANNED[n % CANNED.length], provider: 'canned (no LLM connected)' };

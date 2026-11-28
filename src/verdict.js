@@ -4,7 +4,8 @@ import { gatewayBase } from './gateway.js';
 import { chat } from './llm.js';
 
 const SHORTENERS = /^(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|ow\.ly|shorturl\.at|tiny\.cc|s\.id)$/i;
-const URGENCY = /(verify|suspend|locked|urgent|immediately|within 24|confirm your|update your|won|winner|prize|claim|reward|refund|bvn|nin|otp|security alert|unusual activity|final notice|gift card)/gi;
+const URGENCY =
+  /(verify|suspend|locked|urgent|immediately|within 24|confirm your|update your|won|winner|prize|claim|reward|refund|bvn|nin|otp|security alert|unusual activity|final notice|gift card)/gi;
 
 // What did the page try to steal? Read our honeytokens back out of the intercepted request.
 export function leaked(det) {
@@ -14,8 +15,17 @@ export function leaked(det) {
   return 'password';
 }
 
-function host(u) { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } }
-function registrable(h) { const p = h.split('.'); return p.slice(-2).join('.'); }
+function host(u) {
+  try {
+    return new URL(u).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+function registrable(h) {
+  const p = h.split('.');
+  return p.slice(-2).join('.');
+}
 
 export function heuristics(message, det) {
   const signals = [];
@@ -25,30 +35,55 @@ export function heuristics(message, det) {
 
   if (SHORTENERS.test(inHost)) add(10, `The link hides its real address behind a shortener (${inHost})`);
   if (det.redirects.length >= 2) add(10, `It bounced through ${det.redirects.length} redirects before showing a page`);
-  if (inHost && finalHost && registrable(inHost) !== registrable(finalHost)) add(10, `The link said ${inHost} but you end up on ${finalHost}`);
+  if (inHost && finalHost && registrable(inHost) !== registrable(finalHost))
+    add(10, `The link said ${inHost} but you end up on ${finalHost}`);
   if (/^\d+\.\d+\.\d+\.\d+$/.test(finalHost)) add(15, 'The page lives at a bare IP address, not a real domain');
   if (/xn--/.test(finalHost)) add(15, 'The domain uses look-alike characters');
   if ((finalHost.match(/-/g) || []).length >= 3) add(5, 'The domain is stuffed with hyphens, a common trick');
-  if (/\.(zip|top|xyz|click|country|gq|tk|ml|cf|rest|cam|icu)$/.test(finalHost)) add(8, 'It uses a cheap domain ending that scammers favour');
+  if (/\.(zip|top|xyz|click|country|gq|tk|ml|cf|rest|cam|icu)$/.test(finalHost))
+    add(8, 'It uses a cheap domain ending that scammers favour');
   if (det.password_fields > 0) add(20, `It asks for your password`);
-  const sensitive = det.forms.flatMap((f) => f.inputs).filter((i) => !/mail|user/i.test(i.name) && /cvv|otp|pin|bvn|ssn|nin|account/i.test(i.name + ' ' + i.placeholder));
-  if (sensitive.length) add(20, `It asks for codes or numbers a bank would never ask for this way (${[...new Set(sensitive.map((i) => i.name || i.placeholder))].slice(0, 4).join(', ')})`);
+  const sensitive = det.forms
+    .flatMap((f) => f.inputs)
+    .filter((i) => !/mail|user/i.test(i.name) && /cvv|otp|pin|bvn|ssn|nin|account/i.test(i.name + ' ' + i.placeholder));
+  if (sensitive.length)
+    add(
+      20,
+      `It asks for codes or numbers a bank would never ask for this way (${[...new Set(sensitive.map((i) => i.name || i.placeholder))].slice(0, 4).join(', ')})`
+    );
   const offsite = det.forms.filter((f) => f.action && host(f.action) && registrable(host(f.action)) !== registrable(finalHost));
   if (offsite.length) add(15, `The form sends what you type to a different site: ${host(offsite[0].action)}`);
-  const seedBox = det.forms.flatMap((f) => f.inputs).some((i) => /phrase|seed|mnemonic|recovery|private/i.test(i.name + ' ' + i.placeholder));
-  if (seedBox) add(35, 'It asks for a wallet recovery phrase. No real service ever needs this, and anyone who has it can empty the wallet');
-  const cardBox = det.forms.flatMap((f) => f.inputs).some((i) => /cardnumber|card_number|cc-number|cvv|cvc/i.test(i.name + ' ' + i.autocomplete + ' ' + i.placeholder));
+  const seedBox = det.forms
+    .flatMap((f) => f.inputs)
+    .some((i) => /phrase|seed|mnemonic|recovery|private/i.test(i.name + ' ' + i.placeholder));
+  if (seedBox)
+    add(35, 'It asks for a wallet recovery phrase. No real service ever needs this, and anyone who has it can empty the wallet');
+  const cardBox = det.forms
+    .flatMap((f) => f.inputs)
+    .some((i) => /cardnumber|card_number|cc-number|cvv|cvc/i.test(i.name + ' ' + i.autocomplete + ' ' + i.placeholder));
   if (cardBox) add(15, 'It asks for your full card number and CVV');
-  if (det.exfil.length) add(30, `It tried to send our fake ${leaked(det)} to ${[...new Set(det.exfil.map((e) => host(e.url)))].join(', ')}`);
+  if (det.exfil.length)
+    add(30, `It tried to send our fake ${leaked(det)} to ${[...new Set(det.exfil.map((e) => host(e.url)))].join(', ')}`);
   const sneaky = det.downloads_blocked.filter((n) => /\.(pdf|docx?|jpg|png|txt)\.(exe|scr|bat|cmd|js|vbs|apk|msi)$/i.test(n));
   if (sneaky.length) add(30, `The file is disguised: "${sneaky[0]}" looks like a document but is a program`);
-  if (det.downloads_blocked.length) add(20, `It tried to download a file onto the device: ${det.downloads_blocked.join(', ')} (blocked)`);
+  if (det.downloads_blocked.length)
+    add(20, `It tried to download a file onto the device: ${det.downloads_blocked.join(', ')} (blocked)`);
   if (det.dialogs.length) add(5, 'It throws pop-up dialogs at you');
   const urg = [...new Set((((message || '') + ' ' + det.text_sample).match(URGENCY) || []).map((s) => s.toLowerCase()))];
-  if (urg.length) add(Math.min(15, urg.length * 4), `It uses pressure words: ${urg.slice(0, 5).map((w) => '"' + w + '"').join(', ')}`);
+  if (urg.length)
+    add(
+      Math.min(15, urg.length * 4),
+      `It uses pressure words: ${urg
+        .slice(0, 5)
+        .map((w) => '"' + w + '"')
+        .join(', ')}`
+    );
   if (det.error && !det.final_url?.startsWith('http')) add(0, `The page did not load: ${det.error}`);
 
-  const score = Math.min(100, signals.reduce((s, x) => s + x.weight, 0));
+  const score = Math.min(
+    100,
+    signals.reduce((s, x) => s + x.weight, 0)
+  );
   return { score, signals: signals.sort((a, b) => b.weight - a.weight) };
 }
 
@@ -117,7 +152,8 @@ export function judge(message, det) {
 }
 
 function fallbackExplain(label, h) {
-  if (label === 'LOOKS SAFE') return 'Nothing here tried to grab your details or push a download. Still, when you need to log in somewhere, type the address yourself.';
+  if (label === 'LOOKS SAFE')
+    return 'Nothing here tried to grab your details or push a download. Still, when you need to log in somewhere, type the address yourself.';
   const caught = h.signals.find((s) => s.label.startsWith('It tried to send our fake'));
   if (caught) {
     const what = caught.label.match(/our fake (.+?) to /)[1];
@@ -125,7 +161,8 @@ function fallbackExplain(label, h) {
     return `This is a phishing page. When we typed in a fake ${what}, it tried to send it to ${where}. Don't enter anything, and delete the message.`;
   }
   const disguised = h.signals.find((s) => s.label.startsWith('The file is disguised'));
-  if (disguised) return `This page tries to slip a program onto your device disguised as a document (${disguised.label.match(/"(.+?)"/)[1]}). Don't open anything it downloads, and delete the message.`;
+  if (disguised)
+    return `This page tries to slip a program onto your device disguised as a document (${disguised.label.match(/"(.+?)"/)[1]}). Don't open anything it downloads, and delete the message.`;
   const lc = (t) => t.charAt(0).toLowerCase() + t.slice(1);
   const top = h.signals[0] ? lc(h.signals[0].label) : 'several warning signs';
   return label === 'SCAM'

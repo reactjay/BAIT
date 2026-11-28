@@ -18,19 +18,30 @@ function run(cmd, args, { timeoutMs = 90000 } = {}) {
   return new Promise((resolve) => {
     const p = spawn(cmd, args, { env: process.env });
     p.stdin.end(); // sprite exec --stdin reads nothing; never block on a prompt
-    let stdout = '', stderr = '';
+    let stdout = '',
+      stderr = '';
     const timer = setTimeout(() => p.kill('SIGKILL'), timeoutMs);
     p.stdout.on('data', (d) => (stdout += d));
     p.stderr.on('data', (d) => (stderr += d));
-    p.on('close', (code) => { clearTimeout(timer); resolve({ code, stdout, stderr }); });
-    p.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, stdout, stderr: String(e) }); });
+    p.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
+    p.on('error', (e) => {
+      clearTimeout(timer);
+      resolve({ code: -1, stdout, stderr: String(e) });
+    });
   });
 }
 
 function parse(stdout) {
   const line = stdout.split('\n').find((l) => l.startsWith('BAIT_RESULT:'));
   if (!line) return null;
-  try { return JSON.parse(line.slice('BAIT_RESULT:'.length)); } catch { return null; }
+  try {
+    return JSON.parse(line.slice('BAIT_RESULT:'.length));
+  } catch {
+    return null;
+  }
 }
 
 let queue = Promise.resolve();
@@ -43,7 +54,12 @@ export function chamberInfo() {
 // the queue still waits for the wipe, so every scan starts on a clean chamber.
 export function detonate(url, onStage = () => {}) {
   const job = queue.then(() => doDetonate(url, onStage));
-  queue = job.then((r) => r.rewind, (e) => e.rewind).catch(() => {});
+  queue = job
+    .then(
+      (r) => r.rewind,
+      (e) => e.rewind
+    )
+    .catch(() => {});
   return job;
 }
 
@@ -59,7 +75,19 @@ async function doDetonate(url, onStage) {
   onStage(`waking chamber "${SPRITE}"`);
   await ensureReady();
   onStage(`detonating inside Sprite "${SPRITE}"`);
-  const execArgs = ['exec', '-s', SPRITE, '--stdin', '--no-port-forward', '--dir', REMOTE_DIR, '--', 'node', 'src/detonate.js', url];
+  const execArgs = [
+    'exec',
+    '-s',
+    SPRITE,
+    '--stdin',
+    '--no-port-forward',
+    '--dir',
+    REMOTE_DIR,
+    '--',
+    'node',
+    'src/detonate.js',
+    url,
+  ];
   let r = await run(SPRITE_BIN, execArgs, { timeoutMs: 120000 });
   let result = parse(r.stdout);
   if (!result && /failed to connect|deadline exceeded|not running|502|503/i.test(r.stderr + r.stdout)) {
@@ -73,7 +101,13 @@ async function doDetonate(url, onStage) {
   const rewind = (async () => {
     const t0 = Date.now();
     const rr = await run(SPRITE_BIN, ['restore', '-s', SPRITE, CHECKPOINT], { timeoutMs: 180000 });
-    return { mode: 'sprite', checkpoint: CHECKPOINT, ms: Date.now() - t0, ok: rr.code === 0, log: (rr.stdout + rr.stderr).slice(-300) };
+    return {
+      mode: 'sprite',
+      checkpoint: CHECKPOINT,
+      ms: Date.now() - t0,
+      ok: rr.code === 0,
+      log: (rr.stdout + rr.stderr).slice(-300),
+    };
   })();
 
   if (!result) throw Object.assign(new Error('detonation failed: ' + (r.stderr || r.stdout).slice(-500)), { rewind });
@@ -83,7 +117,9 @@ async function doDetonate(url, onStage) {
 // Restores are async and a cold Sprite takes a moment to accept commands.
 async function ensureReady() {
   for (let i = 0; i < 20; i++) {
-    const ping = await run(SPRITE_BIN, ['exec', '-s', SPRITE, '--stdin', '--no-port-forward', '--', 'true'], { timeoutMs: 15000 });
+    const ping = await run(SPRITE_BIN, ['exec', '-s', SPRITE, '--stdin', '--no-port-forward', '--', 'true'], {
+      timeoutMs: 15000,
+    });
     if (ping.code === 0) return true;
     await new Promise((res) => setTimeout(res, 1500));
   }

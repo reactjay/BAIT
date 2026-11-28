@@ -6,12 +6,30 @@ import path from 'node:path';
 
 const FILE = path.join(process.env.BAIT_DATA || 'data', 'memory.json');
 
-function load() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return []; } }
-function save(items) { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(items.slice(-2000))); }
+function load() {
+  try {
+    return JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  } catch {
+    return [];
+  }
+}
+function save(items) {
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
+  fs.writeFileSync(FILE, JSON.stringify(items.slice(-2000)));
+}
 
 function tokens(det) {
   const words = `${det.title} ${det.text_sample}`.toLowerCase().match(/[a-z]{4,}/g) || [];
-  const hosts = [...(det.domains || []), ...det.exfil.map((e) => { try { return new URL(e.url).hostname; } catch { return ''; } })];
+  const hosts = [
+    ...(det.domains || []),
+    ...det.exfil.map((e) => {
+      try {
+        return new URL(e.url).hostname;
+      } catch {
+        return '';
+      }
+    }),
+  ];
   return new Set([...words.slice(0, 300), ...hosts.map((h) => 'host:' + h)]);
 }
 

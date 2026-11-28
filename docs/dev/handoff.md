@@ -1,7 +1,7 @@
 # BAIT — Fly.io Hacksgiving 2026 entry (handoff doc)
 
-> **Any agent picking this up: read this file, then `PROGRESS.md` (newest entries at the bottom), then continue from "Next steps".**
-> Update `PROGRESS.md` after every meaningful step. Keep this file's "Status" and "Next steps" current.
+> **Any agent picking this up: read this file, then `docs/dev/build-log.md` (newest entries at the bottom), then continue from "Next steps".**
+> Update `docs/dev/build-log.md` after every meaningful step. Keep this file's "Status" and "Next steps" current.
 
 ## The hackathon
 - **Event:** Fly.io Hacksgiving 2026 — https://fly.io/hacksgiving/
@@ -65,7 +65,7 @@ Every connector call has a **local fallback** so the demo works even if a connec
 - [ ] GitHub repo, screen recording, X post, Google Form
 
 ## Next steps
-See bottom of `PROGRESS.md`.
+See bottom of `docs/dev/build-log.md`.
 
 ## Deploy plan (two Sprites)
 1. `sprite create bait-chamber --skip-console`; push code: `sprite file push -s bait-chamber -r ./ /home/sprite/bait/` (exclude node_modules/data — push src/, package.json, package-lock.json); `sprite exec -s bait-chamber --dir /home/sprite/bait -- npm ci` ; `... -- npx playwright install --with-deps chromium`; test `... -- node src/detonate.js https://example.com`.

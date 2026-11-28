@@ -1,62 +1,101 @@
-# BAIT — the agent that clicks the link so you don't
+<div align="center">
 
-Got a text or email with a link you don't trust? Paste it into BAIT. It opens the link on a **throwaway Fly.io Sprite**, records what the page does, types in **fake login details** to see where they get sent, then **wipes the Sprite back to a clean snapshot**. If it's a scam, Uncle Bartholomew (a chatty retired beekeeper) can write back to the scammer and waste their time.
+# BAIT
 
-**Live:** https://bait-hq2-b6273.sprites.app · Built for Fly.io Hacksgiving 2026.
+**The agent that clicks the link so you don't.**
 
-## How it works
+Paste a text or email with a link you don't trust. BAIT opens it on a throwaway Fly.io Sprite, types fake login details into the page to see where they go, then wipes the Sprite clean.
+
+[**Try it live**](https://bait-hq2-b6273.sprites.app) · [Watch the 21s video](video/out/bait-motion.mp4) · Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/)
+
+<img src="docs/media/demo.gif" alt="BAIT opens a phishing link in a disposable Sprite, catches the fake password, stamps it SCAM and wipes the machine" width="760">
+
+</div>
+
+## What it does
+
+1. **Opens the link somewhere safe.** A headless browser loads the page on `bait-chamber`, a Sprite with no API keys, no accounts and no connectors.
+2. **Takes the bait on purpose.** Any password, OTP, card or recovery-phrase box gets filled with fake *honeytoken* values. When the page sends them, BAIT catches the request, records where it was going, and blocks it. You learn exactly where a phishing kit sends stolen data, and nothing real ever leaves.
+3. **Gives a plain verdict.** Red-flag rules score the evidence (redirect chains, off-site forms, pressure words, disguised downloads), and Gemini writes a two-sentence explanation through a Sprites connector.
+4. **Wipes the machine.** `sprite restore` rolls the chamber back to a clean checkpoint, usually in about 3 seconds. Whatever the page did is gone before the next link arrives.
+5. **Wastes the scammer's time.** If it's a scam, Uncle Bartholomew, a retired beekeeper who is always *about* to pay, writes back.
+
+<img src="docs/media/app.png" alt="BAIT case file: SCAM stamp, plain-English summary, wipe notice and exhibits" width="100%">
+
+## Architecture
 
 ```
- you ──paste message──▶  bait-hq  (Sprite, public URL, service on :8080)
-                           │  1. sprite exec ──▶ bait-chamber (Sprite, private, NO keys, NO connectors)
-                           │        headless Chromium opens the link, follows redirects,
-                           │        screenshots it, fills any form with honeytokens and
-                           │        intercepts the request that carries them
-                           │  2. verdict: red-flag rules + AI summary via Sprites connector
-                           │  3. sprite restore bait-chamber <clean checkpoint>   (~3s)
-                           └─ 4. Uncle mode: AI persona replies to the scammer
+                     ┌──────────────────────── Fly.io Sprites ───────────────────────┐
+  you ── message ──▶ │  bait-hq2  (public URL, Node service on :8080)                 │
+                     │    │                                                           │
+                     │    ├─ sprite exec ──▶ bait-chamber  (private · no keys)        │
+                     │    │                    Chromium + honeytokens + interception  │
+                     │    ├─ verdict: rules now, AI summary when it lands             │
+                     │    ├─ sprite restore bait-chamber <clean checkpoint>  (~3s)    │
+                     │    └─ Sprites gateway ──▶ Gemini   (key never on a Sprite)     │
+                     └────────────────────────────────────────────────────────────────┘
 ```
 
-* **Two Sprites.** `bait-chamber` is the only machine that ever touches the suspicious page. It holds no API keys and has no connectors, and it's restored to a clean checkpoint after every case. `bait-hq` runs the web app and is never exposed to the page.
-* **Honeytokens.** BAIT fills password, OTP, card and recovery-phrase boxes with fake values, then watches the network. Any request carrying them is caught and blocked inside the chamber, so we learn exactly where a phishing kit sends stolen data (`collect.paylagoon-secure-verify.example`) without sending anything real.
-* **Checkpoints.** Sprites snapshot the whole filesystem. After each scan, `sprite restore` rewinds the chamber, so whatever the page did is gone. The verdict is shown first and the wipe finishes in the background; the next scan always waits for a clean chamber.
-* **Connectors.** AI calls go through the Sprites API gateway (`https://api.sprites.dev/v1/gateway/<provider>/<id>/…`), so provider keys never live on a Sprite. BAIT supports Claude, Gemini, OpenRouter and Ollama Cloud connectors and falls back to built-in rules if none answer.
+| Sprites feature | How BAIT uses it |
+|---|---|
+| Hardware-isolated VMs | The suspicious page only ever runs on `bait-chamber`, never on the machine serving the app. |
+| Checkpoints | A clean snapshot of the chamber is restored after every case. |
+| Connectors | AI calls go through `api.sprites.dev/v1/gateway/...`; the Gemini key stays in Fly's vault. The chamber has no connector access at all. |
+| Services + public URL | `bait-hq2` runs the app as a `sprite-env` service that survives sleep and wakes on request. |
 
 ## Try it
 
-The page has five test messages, all pointing at fake pages we host ourselves (every brand is made up):
+The live site has five built-in test messages. They point at fake pages BAIT hosts itself, and every brand in them is made up.
 
-| Test | What the page does | Expected |
+| Test message | What the page does | Result |
 |---|---|---|
-| Bank alert | 2 redirects, asks for password + OTP, posts to another site | SCAM, fake password caught |
-| Parcel fee | asks for card number + CVV | SCAM, fake card number caught |
-| Crypto airdrop | asks for a 12-word recovery phrase | SCAM, fake phrase caught |
-| Job offer | auto-downloads `Offer_Letter.pdf.exe` | SCAM, disguised download blocked |
-| Normal link | a garden club newsletter | CLEAN |
+| Bank alert | 2 redirects, asks for password + OTP, posts to another site | **SCAM 100**, fake password caught |
+| Parcel fee | asks for card number + CVV | **SCAM 80**, fake card number caught |
+| Crypto airdrop | asks for a 12-word recovery phrase | **SCAM 88**, fake phrase caught |
+| Job offer | auto-downloads `Offer_Letter.pdf.exe` | **SCAM 50**, disguised download blocked |
+| Normal link | a garden club newsletter | **CLEAN** |
 
-## Safety
-
-* Only web pages are opened, in a headless browser. Downloads are refused and never run.
-* Fake details only. Intercepted requests are aborted, so nothing reaches the scammer.
-* Uncle replies by text only, never shares real details, never sends money.
-
-## Run it yourself
+## Run it locally
 
 ```bash
 npm install
-npx playwright install chromium
-CHAMBER_MODE=local npm start        # http://localhost:8080, opens links locally (dev only)
+npm run setup:browser   # headless Chromium for Playwright
+npm run dev             # http://localhost:8080 (local mode: links open on this machine, no wipe)
+npm test                # unit tests
+npm run smoke           # end-to-end: runs all five test messages
 ```
 
-On Sprites: see `HANDOFF.md` → "Deploy plan" (two Sprites, clean checkpoint, `sprite-env services`).
+Deploying to Sprites takes two of them: a chamber with a clean checkpoint, and an HQ. `npm run deploy:hq -- <hq-name> <checkpoint>` builds the HQ; the full steps are in [`docs/dev/handoff.md`](docs/dev/handoff.md#deploy-plan-two-sprites).
 
-## Files
+## Safety
 
-* `src/detonate.js` — runs in the chamber: Playwright, honeytokens, interception, screenshots
-* `src/chamber.js` — `sprite exec` into the chamber, `sprite restore` afterwards
-* `src/verdict.js` — red flags, what was stolen, plain-English summary
-* `src/llm.js`, `src/gateway.js` — AI through Sprites connectors
-* `src/uncle.js` — Uncle Bartholomew
-* `src/lab.js` — our own fake scam pages for testing
-* `public/index.html` — the case-file UI
-* `video/` — the motion graphic (GSAP, rendered frame by frame with Playwright + ffmpeg)
+- Only web pages are opened. Downloads are refused and never run.
+- Only fake details are typed. Requests carrying them are aborted inside the chamber.
+- Uncle replies with text only. He never shares real details and never sends money.
+- The test pages and brands are fictional and hosted by BAIT itself.
+
+## Project layout
+
+```
+src/
+  server.js     HTTP API + case store
+  chamber.js    sprite exec into the chamber, sprite restore afterwards
+  detonate.js   runs inside the chamber: Playwright, honeytokens, interception, screenshots
+  verdict.js    red flags, what was stolen, plain-English summary
+  llm.js        AI through Sprites connectors (Gemini, Claude, Ollama, OpenRouter)
+  gateway.js    finds connector gateway URLs
+  uncle.js      Uncle Bartholomew
+  memory.js     "seen this scam before" fingerprints
+  lab.js        the fake scam pages used for testing
+  extract.js    pulls the link out of a message
+public/         the case-file UI
+test/           unit tests (node:test)
+scripts/        smoke test
+deploy/         setup-hq.sh
+video/          the motion graphic: GSAP scene, rendered frame by frame with Playwright + ffmpeg
+docs/           Sprites notes, build log, handoff notes
+```
+
+## License
+
+MIT

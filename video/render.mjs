@@ -37,8 +37,26 @@ if (stills) {
     if (i % 60 === 0) console.log(`frame ${i}/${total}`);
   }
   const out = path.join(outDir, 'bait-motion.mp4');
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', path.join(framesDir, '%05d.png'),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out]);
+  execFileSync('ffmpeg', [
+    '-y',
+    '-v',
+    'error',
+    '-framerate',
+    String(FPS),
+    '-i',
+    path.join(framesDir, '%05d.png'),
+    '-c:v',
+    'libx264',
+    '-preset',
+    'slow',
+    '-crf',
+    '14',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
+    out,
+  ]);
   console.log('wrote', out);
 }
 await browser.close();

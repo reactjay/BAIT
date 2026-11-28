@@ -6,3 +6,6 @@ data/
 video/out/frames/
 video/out/still-*.png
 video/out/sheet*.jpg
+
+# local-only notes
+SUBMISSION.md

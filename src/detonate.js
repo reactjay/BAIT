@@ -56,11 +56,23 @@ try {
     const req = route.request();
     const body = req.postData() || '';
     const url = req.url();
-    if (honeyValues.some((v) => body.includes(v) || body.includes(enc(v)) || body.includes(encodeURIComponent(v)) || url.includes(encodeURIComponent(v)) || url.includes(v))) {
+    if (
+      honeyValues.some(
+        (v) =>
+          body.includes(v) ||
+          body.includes(enc(v)) ||
+          body.includes(encodeURIComponent(v)) ||
+          url.includes(encodeURIComponent(v)) ||
+          url.includes(v)
+      )
+    ) {
       out.exfil.push({ url, method: req.method(), fields: body.slice(0, 500) });
       // the fake creds never leave the chamber
       if (!req.isNavigationRequest()) return route.abort();
-      let h = url; try { h = new URL(url).hostname; } catch {}
+      let h = url;
+      try {
+        h = new URL(url).hostname;
+      } catch {}
       return route.fulfill({
         status: 200,
         contentType: 'text/html; charset=utf-8',
@@ -91,14 +103,15 @@ try {
     try {
       await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 20000 });
       await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-    await page.waitForTimeout(1200); // let delayed tricks (auto-downloads, pop-ups) fire
+      await page.waitForTimeout(1200); // let delayed tricks (auto-downloads, pop-ups) fire
     } catch (e) {
       out.error = String(e.message || e).split('\n')[0];
     }
     // A sleeping host can answer with a temporary 502 page; give it one more go.
     const body = await page.evaluate(() => document.body?.innerText?.slice(0, 200) || '').catch(() => '');
     if (!out.error && !/Error 50[23]|isn't answering/i.test(body)) break;
-    out.redirects = []; out.requests = [];
+    out.redirects = [];
+    out.requests = [];
     await page.waitForTimeout(3000);
   }
 
@@ -118,13 +131,21 @@ try {
       }))
     )
     .catch(() => []);
-  out.password_fields = await page.locator('input[type=password]').count().catch(() => 0);
+  out.password_fields = await page
+    .locator('input[type=password]')
+    .count()
+    .catch(() => 0);
   out.text_sample = await page.evaluate(() => (document.body?.innerText || '').slice(0, 3000)).catch(() => '');
   const shot = await page.screenshot({ type: 'jpeg', quality: 55 }).catch(() => null);
   if (shot) out.screenshot_b64 = shot.toString('base64');
 
   // Take the bait: fill any credential form with honeytokens and submit.
-  if (out.password_fields > 0 || out.forms.some((f) => f.inputs.some((i) => /card|cvv|otp|pin|bvn|ssn|phrase|seed|mnemonic|recovery|private/i.test(i.name + ' ' + i.placeholder)))) {
+  if (
+    out.password_fields > 0 ||
+    out.forms.some((f) =>
+      f.inputs.some((i) => /card|cvv|otp|pin|bvn|ssn|phrase|seed|mnemonic|recovery|private/i.test(i.name + ' ' + i.placeholder))
+    )
+  ) {
     await page
       .evaluate((H) => {
         for (const t of document.querySelectorAll('textarea')) {
@@ -156,7 +177,19 @@ try {
     if (shot2) out.after_submit_screenshot_b64 = shot2.toString('base64');
   }
 
-  out.domains = [...new Set(out.requests.map((r) => { try { return new URL(r.url).hostname; } catch { return null; } }).filter(Boolean))];
+  out.domains = [
+    ...new Set(
+      out.requests
+        .map((r) => {
+          try {
+            return new URL(r.url).hostname;
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+    ),
+  ];
 } catch (e) {
   out.error = out.error || String(e.message || e).split('\n')[0];
 } finally {
